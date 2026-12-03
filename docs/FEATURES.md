@@ -1,4 +1,4 @@
-# Feature status — Promecapt 1.1.15
+# Feature status — Promecapt 1.1.16
 
 | Area | Included | Limits |
 | --- | --- | --- |

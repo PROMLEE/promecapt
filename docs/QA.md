@@ -159,6 +159,11 @@ Live Mac validation for the adaptive-toolbar build: the Move down button reorder
 - Toolbar above shortcut panel (#2) automated: `scripts/Checks.swift` covers the panel keeping its header in place when collapsed or expanded in a top corner, and growing downward from there.
 - Toolbar above shortcut panel (#2) not automated: the toolbar's drawing order and hit testing over a panel that sits in a corner. Pending live Mac verification.
 
+## OCR window pointer and capture end — 1.1.16
+
+- Automated: `scripts/Checks.swift` covers Copy all writing the whole text and closing the OCR window, the Close button closing only the OCR window without ending a capture, and Command-C reporting the copy so a live capture can end. The cursor rule over the OCR result window is not automated.
+- Pending live Mac verification: the arrow and I-beam show over the OCR result window during capture; Copy all and Command-C end the capture; Close keeps the capture; OCR copy from the editor keeps the editor open.
+
 ## Manual check list
 
 Open items from every section above, one line each. Mark each as checked here only after it passes on a real Mac.
@@ -192,3 +197,4 @@ Open items from every section above, one line each. Mark each as checked here on
 - **1.1.14 Shortcut panel:** while dragging a region, move the pointer toward the panel; expect it to jump to the farthest corner and avoid the selection; after the region is chosen it stays, and **H** hides it.
 - **1.1.15 Save format:** open the save panel, choose PNG, JPEG and TIFF from the Format menu; expect the extension to follow, a readable default name, and the next save to start with the last format.
 - **1.1.15 Toolbar layering:** move the shortcut panel into a corner overlapping the toolbar; expect the toolbar buttons to stay clickable, and collapsing it in a top corner to keep its header under the pointer.
+- **1.1.16 OCR window:** capture, run OCR and move over the result window; expect the normal arrow or I-beam, not the crosshair. Then press Copy all and, in another capture, Command-C; expect the OCR window to close and the capture to end. Close should keep the capture, and OCR copy from the editor should keep the editor open.

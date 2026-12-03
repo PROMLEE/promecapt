@@ -24,7 +24,7 @@
 | **GIF** | 5〜30fps、解像度・時間設定、プレビュー・コピー・固定・保存 |
 | **保存** | フォーマットメニューでPNG・JPEG・TIFFを選択（前回の選択を記憶）、日時入りのファイル名 |
 
-UI: 한국어 · English · 日本語 · 简体中文。[機能の制限（英語）](docs/FEATURES.md) · 1.1.0から[手動・任意の自動更新（英語）](docs/AUTO-UPDATE.md)に対応。1.0.0からは一度手動でインストールしてください。
+UI: 한국어 · English · 日本語 · 简体中文。[機能の制限（英語）](docs/USAGE.md#features) · 1.1.0から[手動・任意の自動更新（英語）](docs/INSTALL.md#updates)に対応。1.0.0からは一度手動でインストールしてください。
 
 <details>
 <summary>GIF設定</summary>

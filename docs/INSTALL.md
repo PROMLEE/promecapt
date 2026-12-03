@@ -100,4 +100,8 @@ The build downloads the pinned Sparkle dependency. Full Xcode is needed for `swi
 
 ## Updates
 
-From 1.1.0, use **Settings → About → Check for Updates**, or opt in to automatic download, installation and relaunch. Version 1.0.0 needs a one-time manual installation of a newer release. From 1.1.2, official releases reuse a persistent self-signed certificate. The first transition from an older ad-hoc build may require one final capture / Accessibility permission refresh; later releases keep the same identity. This is not Apple notarization: Open Anyway can still be required. See [code signing](CODE_SIGNING.md).
+From 1.1.0, use **Settings → About → Check for Updates**, or turn on automatic download, installation and relaunch (off by default; turning it on also checks once). Only stable releases are checked, once a day. Installation and relaunch wait while a capture, recording, annotation edit, OCR result or unsaved GIF result is open. Version 1.0.0 has no updater: install a newer release once from the DMG.
+
+Feeds are per CPU and Sparkle verifies their Ed25519 signatures before installing. A signature error or network failure leaves the current app in place. Updates never downgrade automatically, and pins, annotations and groups are saved before installation.
+
+From 1.1.2, official releases reuse a persistent self-signed certificate, so macOS recognizes the same app. The first update from an older ad-hoc build may require removing and re-adding Screen Recording and Accessibility for Promecapt in System Settings, then restarting the app. Later releases keep the same identity, though macOS versions may differ. This is not Apple notarization, so Open Anyway can still be required. You do not need to install or trust a certificate.

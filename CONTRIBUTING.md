@@ -16,7 +16,20 @@ Persisted `DrawingTool` and `ConcealStyle` raw values are data-format identifier
 
 ## Documentation
 
-Keep the four READMEs aligned and update the installation guides when build or permission steps change. Run `python3 scripts/generate-llms.py` after changing documentation, then `python3 scripts/check-docs.py`. The generated `llms.txt` index, `llm.txt` compatibility entry and `llms-full.txt` consolidated guide must stay in sync with their source files; CI checks freshness, repository links and anchors, the current version from `.release-version`, four-language update notes, and that bold menu / button names ending in `…` match the UI catalog.
+Keep the four READMEs aligned and update the installation guides when build or permission steps change. Run `python3 scripts/generate-llms.py` after changing documentation, then `python3 scripts/check-docs.py`. The generated `llms.txt` index must stay in sync with the docs. CI checks its freshness, repository links and anchors, the current version from `.release-version`, the current release's four-language update notes, and that bold menu / button names ending in `…` match the UI catalog.
+
+## Windows prototype
+
+`windows/Promecapt` is a C#/.NET 8 WPF prototype. It captures a region on the monitor under the pointer and opens it for freehand annotation, highlighting, copying or pinning above other windows. Build from the repository root with the .NET 8 SDK:
+
+```sh
+dotnet build windows/Promecapt/Promecapt.csproj -c Release
+dotnet publish windows/Promecapt/Promecapt.csproj -c Release -r win-x64 --self-contained true -o dist/windows-x64
+```
+
+Publish also works from macOS with Windows targeting enabled. On Windows x64, run `Promecapt.exe` from the published folder and keep all its files together. The Windows GitHub Actions workflow produces an equivalent artifact. OCR, GIF recording, capture history and Windows installation or updates are out of scope for now.
+
+Check on Windows: capture on a second monitor with different DPI and a negative origin; copy the annotated image into Paint and confirm its pixel size; pin it above another app. Use Ctrl+Alt+1 to capture, Ctrl+Z to undo a stroke, Ctrl+C to copy and Ctrl+Enter to pin.
 
 ## Issues and security
 

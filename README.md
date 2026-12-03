@@ -24,7 +24,7 @@
 | **GIF** | 5–30 fps, resolution / duration controls, preview, copy, pin and save |
 | **Save** | PNG, JPEG or TIFF from a format menu that remembers your choice; date-and-time file names |
 
-UI: 한국어 · English · 日本語 · 简体中文. [Feature limits](docs/FEATURES.md) · [Manual & optional automatic updates](docs/AUTO-UPDATE.md) from 1.1.0. Install 1.1.0 manually once if upgrading from 1.0.0.
+UI: 한국어 · English · 日本語 · 简体中文. [Features and limits](docs/USAGE.md#features) · [Manual & optional automatic updates](docs/INSTALL.md#updates) from 1.1.0. Install 1.1.0 manually once if upgrading from 1.0.0.
 
 <details>
 <summary>GIF settings</summary>

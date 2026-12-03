@@ -1,0 +1,38 @@
+{
+  "en": {
+    "heading": "What’s new in 1.1.16",
+    "changes": [
+      "While the OCR result window is open over a capture, the pointer shows as the normal arrow instead of the capture crosshair.",
+      "Copying OCR text from a capture closes the OCR window and ends the capture. Copying from the editor or a pinned image closes only the OCR window."
+    ],
+    "link": "View full release notes",
+    "notice": "Uses the existing production signing certificate. Apple notarization is not provided."
+  },
+  "ko": {
+    "heading": "1.1.16 업데이트 내용",
+    "changes": [
+      "캡처 위에 OCR 결과 창이 열려 있으면 캡처용 십자 커서 대신 일반 화살표 포인터가 보입니다.",
+      "캡처 화면에서 OCR 텍스트를 복사하면 OCR 결과 창이 닫히고 캡처가 끝납니다. 편집기나 고정된 이미지에서 복사하면 OCR 결과 창만 닫힙니다."
+    ],
+    "link": "전체 릴리스 노트 보기",
+    "notice": "기존 고정 서명 인증서를 사용합니다. Apple 공증은 제공하지 않습니다."
+  },
+  "ja": {
+    "heading": "1.1.16 の更新内容",
+    "changes": [
+      "キャプチャの上に OCR 結果ウインドウが開いている間、キャプチャ用の十字カーソルではなく通常の矢印ポインタが表示されます。",
+      "キャプチャから OCR テキストをコピーすると、OCR 結果ウインドウが閉じてキャプチャが終了します。エディタや固定画像からコピーした場合は OCR 結果ウインドウのみ閉じます。"
+    ],
+    "link": "リリースノートを見る",
+    "notice": "既存の署名証明書を使用します。Appleの公証は提供していません。"
+  },
+  "zh-Hans": {
+    "heading": "1.1.16 更新内容",
+    "changes": [
+      "在截图上方打开 OCR 结果窗口时，指针显示为普通箭头，而不是截图十字光标。",
+      "从截图复制 OCR 文本后，OCR 结果窗口关闭并结束截图。从编辑器或固定图片复制时，仅关闭 OCR 结果窗口。"
+    ],
+    "link": "查看完整更新说明",
+    "notice": "使用现有的固定签名证书，未提供 Apple 公证。"
+  }
+}

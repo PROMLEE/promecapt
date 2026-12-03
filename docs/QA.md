@@ -130,3 +130,67 @@ Live Mac validation for the adaptive-toolbar build: the Move down button reorder
 
 - Check Command-C with selected text, no selection and edited OCR results; successful copy closes the result window. Empty results must preserve the clipboard.
 - Start GIF recording on left/right/above/below external displays and near display edges. The stop window must remain inside that display’s visible area without stealing focus. Live multi-monitor verification is pending; synthetic coordinate cases are covered by local checks.
+
+## GitHub Sponsors — 1.1.11
+
+- Automated: `scripts/check-localization.py` requires the **Support Development…** menu title in English, Japanese and Simplified Chinese. No local check opens the Sponsors URL.
+- Pending live Mac verification: **Support Development…** in the menu bar and the Settings → About entry each open the GitHub Sponsors page in the default browser.
+
+## History recovery and previous pins — 1.1.12
+
+- Automated: `scripts/Checks.swift` covers a damaged history index being rebuilt from saved captures and kept beside the library (`history.corrupt-`), the history thumbnail fitting the menu preview box, a damaged pin index being rebuilt without discarding pin images, moving a pin not rewriting its image, and changed pin content being written again.
+- Not automated: background history saving does not pause capture, the **Restore previous pins** and **Delete previous pins…** menu entries, and the one-time Accessibility offer at startup.
+- Pending live Mac verification: all three behaviors above, on an installed build.
+
+## Retina pin size and menu wording — 1.1.13
+
+- Automated: `scripts/Checks.swift` checks that a Retina bitmap pin opens at its on-screen point size, that original size restores that size, that point-sized cards keep one pixel per point, and that the English quit item reads "Quit Promecapt".
+- Pending live Mac verification: pin a Retina capture from the clipboard, history and a file; each pin should match the captured area on screen, and Actual size should return to that size.
+
+## Shortcut panel dodge — 1.1.14
+
+- Automated: `CaptureHelpPlacement` checks in `scripts/Checks.swift` cover jumping to the corner farthest from the pointer, staying put while the pointer is elsewhere, moving before the pointer reaches its edge, preferring a corner clear of the selection, collapsed-panel dodging, no jump when no corner is clear, and the visible area with negative coordinates and above the Dock.
+- Pending live Mac verification: during region selection the panel leaves the pointer's path; after a region is chosen it stays put; **H** still hides it. The 12pt trigger distance is not checked by feel.
+
+## Save panel format and capture toolbar layering — 1.1.15 (unreleased)
+
+The 1.1.15 changes are listed under `## Unreleased` in `CHANGELOG.md`. The current release in `.release-version` is still 1.1.14.
+
+- Save format (#1) automated: `scripts/Checks.swift` covers the readable local date-and-time name, changing only a known image extension, and save format following the file extension. `Tests/PromecaptTests/SaveOptionsTests.swift` (XCTest, full Xcode) covers `testSuggestedNameIsReadableAndSortable`, `testReplacingExtensionKeepsTypedName`, `testFormatMatchingAndPreference` and `testPanelControllerKeepsFormatAndNameInStep`.
+- Save format (#1) pending live Mac verification: the native save panel's Format menu, extension changes, and the remembered format on the next save.
+- Toolbar above shortcut panel (#2) automated: `scripts/Checks.swift` covers the panel keeping its header in place when collapsed or expanded in a top corner, and growing downward from there.
+- Toolbar above shortcut panel (#2) not automated: the toolbar's drawing order and hit testing over a panel that sits in a corner. Pending live Mac verification.
+
+## Manual check list
+
+Open items from every section above, one line each. Mark each as checked here only after it passes on a real Mac.
+
+- **1.1.1 Installation offer:** open the ZIP fixture, choose Run Here and the Applications copy, relaunch; expect no repeated install prompt.
+- **1.1.1 Color well:** change a shape color in capture and in pinned-image editing; expect the color panel above capture on every display and removed when capture closes.
+- **1.1.1 Shortcut recording:** start recording, then click blank settings space, another control, another tab and another app; expect the prompt to end and global hotkeys to work again.
+- **1.1.1 Fresh preferences:** on new preferences, startup pin restoration is unchecked; an existing opt-in remains on.
+- **1.1.1 Missing permissions:** launch without permissions; expect the startup guide, request buttons that open macOS flows, status updates after granting, and Later closing the guide.
+- **1.1.1 Automatic selection:** draw a shape, arrow, conceal and numbered badge; expect handles while the tool stays active, Enter-confirmed text selected, immediate move, resize and restyle, and continuous drawing when the option is off.
+- **1.1.3 Tool states:** in live capture, select every tool, hover each description, edit thickness and open color/style; repeat on a pinned image and a resized editor; expect legible selected and disabled states.
+- **1.1.3 Cursors:** before selection expect a crosshair; over the move area a hand; over the eight handles resize cursors; after closing, the pointer returns to normal.
+- **1.1.3 Wheel and trackpad:** with a mouse wheel, each notch changes annotation width or redaction strength by one unit; a trackpad swipe changes one step per 24 points; momentum changes nothing.
+- **1.1.4 Inactive window:** in Dark Aqua, make the capture window inactive; expect enabled symbols to stay white and legible.
+- **1.1.4 Color panel:** change a color and press Apply (Return); expect the color applied, the panel closed and focus returned.
+- **1.1.5 Drawing continuity:** draw two rectangles in a row, resize the first immediately by its handles, then undo and redo; expect the rectangle tool to stay active.
+- **1.1.5 Tooltips:** hover each control; expect one help text after the delay and no duplicate native tooltip.
+- **1.1.7 Modifier drag:** during a region adjustment, Shift-drag gives a square and Command-drag keeps the aspect ratio, including at display edges; releasing the modifier mid-drag returns free resizing.
+- **1.1.7 Browser targets:** hover browser windows with the Space target switch; expect only targets under the pointer to be offered.
+- **1.1.8 File chooser:** save a capture, use Go to Folder (⇧⌘G) to reach a nested folder and save there; expect the chosen path to be used.
+- **1.1.8 Dimension limits:** on a Retina display, enter invalid, zero and oversized width and height; expect clamping within the display and upper-left anchoring.
+- **1.1.9 Reorder list:** in Settings → Tools, reorder rows in each UI language and in dark appearance; expect no clipping or overlap in the list or the capture bar.
+- **1.1.10 OCR copy:** press Command-C with selected text, with no selection and after editing the result; expect the window to close after a successful copy and an empty result to keep the clipboard.
+- **1.1.10 GIF stop window:** start GIF recording on left, right, above and below external displays and near display edges; expect the stop window inside that display without stealing focus.
+- **1.1.11 Sponsors:** open **Support Development…** from the menu bar and from Settings → About; expect the GitHub Sponsors page to open.
+- **1.1.12 Previous pins:** with startup restoration off, keep pins, quit and relaunch; expect **Restore previous pins** and **Delete previous pins…** to appear and to work after confirmation.
+- **1.1.12 Background history:** capture several times in a row; expect no pause and aspect-correct history thumbnails.
+- **1.1.12 Permission order:** on a clean profile without permissions, expect only Screen Recording at startup, the Accessibility offer once, and later access through **Permissions…**.
+- **1.1.13 Retina pins:** pin Retina captures from the clipboard, history and a file; expect on-screen size and **Actual size** restoring it.
+- **1.1.13 Quit wording:** with English selected, expect the menu to read **Quit Promecapt**; check the Japanese and Chinese order.
+- **1.1.14 Shortcut panel:** while dragging a region, move the pointer toward the panel; expect it to jump to the farthest corner and avoid the selection; after the region is chosen it stays, and **H** hides it.
+- **1.1.15 Save format:** open the save panel, choose PNG, JPEG and TIFF from the Format menu; expect the extension to follow, a readable default name, and the next save to start with the last format.
+- **1.1.15 Toolbar layering:** move the shortcut panel into a corner overlapping the toolbar; expect the toolbar buttons to stay clickable, and collapsing it in a top corner to keep its header under the pointer.

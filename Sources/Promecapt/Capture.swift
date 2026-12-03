@@ -119,6 +119,12 @@ final class CaptureSession {
                 self.close()
                 self.onCancel?()
             }
+            view.onOCRCopied = { [weak self] in
+                guard let self, !self.completed else { return }
+                self.completed = true
+                self.close()
+                self.onCancel?()
+            }
             window.contentView = view
             windows.append(window)
             window.setFrame(surface.screen.frame, display: true)
@@ -172,6 +178,8 @@ final class CaptureView: NSView {
     private var helpOrigin: NSPoint?
     var onFinish: ((AnnotationDocument, CaptureDestination, NSRect, CaptureHistoryContext) -> Void)?
     var onCancel: (() -> Void)?
+    /// Called when text copied from OCR run on this capture ends the capture without an image result.
+    var onOCRCopied: (() -> Void)?
     private let surface: CaptureSurface
     var historyCount = 0
     var historyImage: ((Int) -> CaptureHistoryItem?)?
@@ -390,6 +398,8 @@ final class CaptureView: NSView {
         let p = convert(location ?? window.mouseLocationOutsideOfEventStream, from: nil)
         guard bounds.contains(p) else { return }
         dodgeHelp(from: p)
+        // The overlay covers the whole screen, so it leaves the cursor to a foreign window above it (such as the OCR result).
+        guard overlayOwnsPointer(window) else { return }
         if shortcutHelp.frame.contains(p) { NSCursor.arrow.set(); return }
         if !bar.isHidden && bar.frame.contains(p) { NSCursor.arrow.set() }
         else if canvas.isSelectingOCR && selection.rect.contains(p) { NSCursor.crosshair.set() }
@@ -403,6 +413,13 @@ final class CaptureView: NSView {
         else { NSCursor.arrow.set() }
     }
     override func cursorUpdate(with event: NSEvent) { refreshPointer() }
+    /// True unless a window this session did not create is above the overlay at the pointer.
+    /// Child panels of the overlay (the annotation tip) count as the overlay.
+    private func overlayOwnsPointer(_ window: NSWindow) -> Bool {
+        let top = NSWindow.windowNumber(at: NSEvent.mouseLocation, belowWindowWithWindowNumber: 0)
+        guard top != 0, top != window.windowNumber else { return true }
+        return NSApp.window(withWindowNumber: top)?.parent === window
+    }
     private func updateTarget(at p: NSPoint, force: Bool = false) {
         guard !selection.isValid, !dragging, automaticTargets || windowMode else { return }
         if !force, let lastProbe, hypot(p.x - lastProbe.x, p.y - lastProbe.y) < 1 { return }
@@ -462,10 +479,10 @@ final class CaptureView: NSView {
         if canvas.isSelectingOCR { canvas.cancelOCRSelection(); return }
         let rect = selection.pixelRect(imageSize: canvas.image.size)
         if partial {
-            canvas.beginOCRSelection(in: rect) { [weak self] image in OCRResultController.present(image, parent: self?.window) }
+            canvas.beginOCRSelection(in: rect) { [weak self] image in OCRResultController.present(image, parent: self?.window, onCopied: self?.onOCRCopied) }
         } else {
             canvas.flushText()
-            OCRResultController.present(canvas.ocrImage(in: rect), parent: window)
+            OCRResultController.present(canvas.ocrImage(in: rect), parent: window, onCopied: onOCRCopied)
         }
     }
     private var helpSafeRect: NSRect {

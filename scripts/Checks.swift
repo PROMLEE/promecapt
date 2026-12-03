@@ -255,6 +255,26 @@ import ImageIO
         check(ocrResult.copyResult(selectionOnly: false, to: ocrClipboard) && ocrClipboard.string(forType: .string) == "가나다 OCR", "OCR whole-copy ignores the text selection")
         ocrText.string = ""
         check(!ocrResult.copyResult(selectionOnly: true, to: ocrClipboard) && ocrClipboard.string(forType: .string) == "가나다 OCR", "empty OCR does not replace clipboard contents")
+        let copyAllResult = OCRResultController(parent: nil)
+        copyAllResult.clipboard = ocrClipboard
+        var copiedCalls = 0
+        copyAllResult.onCopied = { copiedCalls += 1 }
+        copyAllResult.showWindow(nil)
+        let copyAllText = copyAllResult.window!.contentView!.subviews.compactMap { $0 as? NSScrollView }.first!.documentView as! NSTextView
+        copyAllText.string = "전체 OCR"
+        copyAllText.setSelectedRange(NSRange(location: 0, length: 2))
+        let copyAllButton = copyAllResult.window!.contentView!.subviews.compactMap { $0 as? NSButton }.first { $0.toolTip == L("인식 결과 전체를 텍스트로 복사") }!
+        copyAllButton.isEnabled = true
+        copyAllButton.performClick(nil)
+        check(ocrClipboard.string(forType: .string) == "전체 OCR" && !copyAllResult.window!.isVisible, "Copy all writes the whole text and closes the OCR window")
+        check(copiedCalls == 1, "Copy all reports the copy so a live capture can end")
+        let closeResult = OCRResultController(parent: nil)
+        var closeCalls = 0
+        closeResult.onCopied = { closeCalls += 1 }
+        closeResult.showWindow(nil)
+        let closeButton = closeResult.window!.contentView!.subviews.compactMap { $0 as? NSButton }.first { $0.title == L("닫기") }!
+        closeButton.performClick(nil)
+        check(!closeResult.window!.isVisible && closeCalls == 0, "Close button closes only the OCR window without ending a capture")
         let copyEvent = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: 0, context: nil, characters: "c", charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8)!
         var copyCalls = 0
         let ocrWindow = ocrResult.window as! OCRResultWindow

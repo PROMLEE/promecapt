@@ -42,9 +42,13 @@ final class OCRResultController: NSWindowController, NSWindowDelegate {
     private let output = NSTextView()
     private let status = NSTextField(labelWithString: L("텍스트 인식 중…"))
     private let copyButton = NSButton(title: L("전체 복사"), target: nil, action: nil)
+    var clipboard: NSPasteboard = .general
+    /// Runs after a successful copy has closed this window; OCR from a live capture ends the capture here.
+    var onCopied: (() -> Void)?
 
-    static func present(_ image: NSImage, parent: NSWindow?) {
+    static func present(_ image: NSImage, parent: NSWindow?, onCopied: (() -> Void)? = nil) {
         let controller = OCRResultController(parent: parent)
+        controller.onCopied = onCopied
         openControllers[ObjectIdentifier(controller)] = controller
         controller.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true); controller.window?.makeKeyAndOrderFront(nil)
@@ -101,10 +105,12 @@ final class OCRResultController: NSWindowController, NSWindowDelegate {
         guard !text.isEmpty else { return false }
         pasteboard.clearContents()
         guard pasteboard.setString(text, forType: .string) else { return false }
+        let copied = onCopied
         close()
+        copied?()
         return true
     }
-    @objc private func copyText() { copyResult(selectionOnly: false) }
+    @objc private func copyText() { copyResult(selectionOnly: false, to: clipboard) }
     @objc private func closeResult() { close() }
     func windowWillClose(_ notification: Notification) { Self.openControllers.removeValue(forKey: ObjectIdentifier(self)) }
 }

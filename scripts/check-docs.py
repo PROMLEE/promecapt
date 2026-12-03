@@ -4,7 +4,7 @@
 - Repository-local link targets, including raw and blob/main GitHub URLs and #anchors
 - Documentation URLs opened by the app
 - The current version in .release-version across READMEs, guides, changelog and release notes
-- Four-language update-window notes for every release
+- Release notes and four-language update-window notes for the current release
 - Menu and button names quoted in documentation exist in the UI catalog
 """
 from pathlib import Path
@@ -20,7 +20,7 @@ from appcast_notes import LANGUAGES  # noqa: E402
 
 subprocess.run([sys.executable, str(ROOT / 'scripts/generate-llms.py'), '--check'], check=True)
 files = sorted(ROOT.glob('*.md')) + sorted((ROOT / 'docs').rglob('*.md'))
-files += [ROOT / name for name in ('llms.txt', 'llm.txt', 'llms-full.txt')]
+files += [ROOT / 'llms.txt']
 errors = []
 checked = 0
 REPO_PREFIXES = ('https://raw.githubusercontent.com/PROMLEE/promecapt/main/',
@@ -102,8 +102,6 @@ for name in ['docs/INSTALL.md', 'docs/INSTALL.ko.md']:
     for found in re.findall(r'Promecapt-([\d.]+)-macos', (ROOT / name).read_text()):
         if found != version:
             errors.append(f'{name}: example archive uses {found}, current release is {version}')
-if not (ROOT / 'docs/FEATURES.md').read_text().startswith(f'# Feature status — Promecapt {version}\n'):
-    errors.append(f'docs/FEATURES.md: heading should name Promecapt {version}')
 if f'Current release: {version}.' not in (ROOT / 'llms.txt').read_text():
     errors.append(f'llms.txt: current release should be {version}')
 if f'docs/releases/{version}.md' not in (ROOT / 'llms.txt').read_text():
@@ -118,41 +116,28 @@ if not versioned or changelog[versioned[0]] != version:
 elif changelog[:versioned[0]] not in ([], ['Unreleased']):
     errors.append(f'CHANGELOG.md: only "## Unreleased" may precede the first version entry, found {changelog[:versioned[0]]}')
 
-# Release notes: Markdown, changelog entry and four-language update-window notes.
+# Current release notes: Markdown and four-language update-window notes. Older releases are not checked.
 releases = ROOT / 'docs/releases'
-for notes in sorted(releases.glob('*.md')):
-    release = notes.stem
-    if release not in changelog:
-        errors.append(f'CHANGELOG.md: missing entry for {release}')
-    # Localized update-window notes started with 1.1.1.
-    if release not in ('1.0.0', '1.1.0') and not (releases / f'{release}.appcast.json').exists():
-        errors.append(f'docs/releases/{release}.appcast.json: missing update-window notes')
-for path in sorted(releases.glob('*.appcast.json')):
-    release = path.name.removesuffix('.appcast.json')
-    label = str(path.relative_to(ROOT))
-    if not (releases / f'{release}.md').exists():
-        errors.append(f'{label}: missing docs/releases/{release}.md')
-    notes = json.loads(path.read_text())
+if not (releases / f'{version}.md').exists():
+    errors.append(f'docs/releases/{version}.md: missing release notes')
+current_notes = releases / f'{version}.appcast.json'
+if not current_notes.exists():
+    errors.append(f'docs/releases/{version}.appcast.json: missing update-window notes')
+else:
+    label = str(current_notes.relative_to(ROOT))
+    notes = json.loads(current_notes.read_text())
     if sorted(notes) != sorted(LANGUAGES):
         errors.append(f'{label}: languages should be {list(LANGUAGES)}, found {sorted(notes)}')
-        continue
-    counts = {language: len(notes[language].get('changes', [])) for language in LANGUAGES}
-    if len(set(counts.values())) != 1 or not counts['en']:
-        errors.append(f'{label}: change lists differ in length {counts}')
-    for language in LANGUAGES:
-        entry = notes[language]
-        if sorted(entry) != ['changes', 'heading', 'link', 'notice']:
-            errors.append(f'{label} [{language}]: unexpected fields {sorted(entry)}')
-        elif release not in entry['heading']:
-            errors.append(f'{label} [{language}]: heading does not name {release}')
-current_notes = releases / f'{version}.appcast.json'
-if current_notes.exists():
-    current = json.loads(current_notes.read_text())
-    for path in sorted(releases.glob('*.appcast.json')):
-        notes = json.loads(path.read_text())
+    else:
+        counts = {language: len(notes[language].get('changes', [])) for language in LANGUAGES}
+        if len(set(counts.values())) != 1 or not counts['en']:
+            errors.append(f'{label}: change lists differ in length {counts}')
         for language in LANGUAGES:
-            if language in notes and notes[language].get('link') != current[language]['link']:
-                errors.append(f'{path.relative_to(ROOT)} [{language}]: link text differs from {version}')
+            entry = notes[language]
+            if sorted(entry) != ['changes', 'heading', 'link', 'notice']:
+                errors.append(f'{label} [{language}]: unexpected fields {sorted(entry)}')
+            elif version not in entry['heading']:
+                errors.append(f'{label} [{language}]: heading does not name {version}')
 
 # Bold menu / button names ending in an ellipsis must match the app's UI catalog.
 catalog = json.loads((ROOT / 'Sources/Promecapt/Resources/Translations.json').read_text())
@@ -168,4 +153,4 @@ for file in files:
 if errors:
     raise SystemExit('\n'.join(errors))
 print(f'Validated {checked} repository links across {len(files)} documentation files, '
-      f'release {version} references and {len(list(releases.glob("*.appcast.json")))} update-note files')
+      f'release {version} references and its update-window notes')

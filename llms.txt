@@ -12,37 +12,18 @@ Processing is local. History includes full display snapshots. UI languages: Kore
 - [한국어 안내](https://raw.githubusercontent.com/PROMLEE/promecapt/main/README.ko.md): 한국어 제품 소개와 사용법.
 - [日本語ガイド](https://raw.githubusercontent.com/PROMLEE/promecapt/main/README.ja.md): 日本語の機能・インストール・使い方.
 - [简体中文指南](https://raw.githubusercontent.com/PROMLEE/promecapt/main/README.zh-CN.md): 功能、安装及使用说明。
-- [Usage guide](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/USAGE.md): Shortcuts, GIF controls, local storage and privacy.
-- [Build and install without a developer account](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/INSTALL.md): Free Apple tools, local ad-hoc build, app installation, permissions and troubleshooting.
-- [개발자 계정 없는 설치 가이드](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/INSTALL.ko.md): 무료 개발 도구·로컬 빌드·설치·권한·문제 해결.
+- [Usage guide](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/USAGE.md): Shortcuts, GIF controls, feature matrix and limits, local storage and privacy.
+- [Install guide](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/INSTALL.md): Free Apple tools, local ad-hoc build, app installation, permissions, updates and troubleshooting.
+- [개발자 계정 없는 설치 가이드](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/INSTALL.ko.md): 무료 개발 도구·로컬 빌드·설치·권한·업데이트·문제 해결.
 
-## Capabilities and trust
+## Current release
 
-- [1.1.16 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.16.md): Use the normal pointer over OCR results and end the capture after copying OCR text.
-- [1.1.15 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.15.md): Choose the save format from a menu, get readable file names and keep the capture toolbar above the shortcut panel.
-- [1.1.14 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.14.md): Move the capture shortcut panel out of the pointer's way while choosing a region.
-- [1.1.13 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.13.md): Open pins at their on-screen size on Retina displays and fix the Quit menu wording.
-- [1.1.12 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.12.md): Recover damaged libraries, manage previous-session pins and save history in the background.
-- [1.1.11 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.11.md): Open GitHub Sponsors from the menu bar or Settings → About.
-- [1.1.10 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.10.md): Close OCR results after copying and keep GIF recording controls on the recording display.
-- [Feature matrix](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/FEATURES.md): Supported features and their limits; UI language and OCR language are separate.
-- [1.1.9 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.9.md): Reorder tools, align region-only dimensions, show contextual second rows and optionally remember the last capture tool.
-- [1.1.8 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.8.md): Single-row toolbars, editable capture dimensions, customizable buttons and translucent shortcut help.
-- [1.1.7 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.7.md): Shortcut card, constrained region resizing, target detail presets and one-click full capture OCR.
-- [1.1.6 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.6.md): Drag toolbar backgrounds and keep tools below the menu bar and notch.
-- [1.1.5 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.5.md): Keep drawing tools active, fix moving-toolbar help and tighten button spacing.
+- [1.1.16 release notes](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/releases/1.1.16.md): Changes in the current release.
 - [Security](https://raw.githubusercontent.com/PROMLEE/promecapt/main/SECURITY.md): Local processing, permissions and reporting guidance.
 - [MIT license](https://raw.githubusercontent.com/PROMLEE/promecapt/main/LICENSE): Terms for personal and commercial use, modification and redistribution.
 
 ## Development
 
-- [Contributing](https://raw.githubusercontent.com/PROMLEE/promecapt/main/CONTRIBUTING.md): Build checks, translations, contribution scope and private screen content.
-- [Testing](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/QA.md): Automated checks and manual acceptance flows.
-- [Release workflow](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/RELEASING.md): Architecture builds, checksums and signing / publishing steps.
+- [Contributing](https://raw.githubusercontent.com/PROMLEE/promecapt/main/CONTRIBUTING.md): Build checks, translations, Windows prototype, contribution scope and private screen content.
+- [Release workflow](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/RELEASING.md): Checks, manual Mac acceptance, release steps and signing.
 - [Changelog](https://raw.githubusercontent.com/PROMLEE/promecapt/main/CHANGELOG.md): Public release history.
-
-## Optional
-
-- [Consolidated guide](https://raw.githubusercontent.com/PROMLEE/promecapt/main/llms-full.txt): English overview, full local installation guide, feature limits, security and license in one file.
-- [Updates](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/AUTO-UPDATE.md): Manual and optional automatic download, installation and relaunch; signing and release setup.
-- [업데이트 안내](https://raw.githubusercontent.com/PROMLEE/promecapt/main/docs/AUTO-UPDATE.ko.md): 수동·선택적 자동 업데이트, 서명과 배포 설정.

@@ -24,7 +24,7 @@
 | **GIF** | 5~30fps, 해상도·시간 설정, 미리보기·복사·고정·저장 |
 | **저장** | 형식 메뉴에서 PNG·JPEG·TIFF 선택(마지막 선택 기억), 날짜·시간 파일 이름 |
 
-UI: 한국어 · English · 日本語 · 简体中文. [기능 제한(영어)](docs/FEATURES.md) · 1.1.0부터 [수동·선택적 자동 업데이트](docs/AUTO-UPDATE.ko.md) 지원. 1.0.0 사용자는 한 번 직접 설치하세요.
+UI: 한국어 · English · 日本語 · 简体中文. [기능 제한(영어)](docs/USAGE.md#features) · 1.1.0부터 [수동·선택적 자동 업데이트](docs/INSTALL.ko.md#업데이트) 지원. 1.0.0 사용자는 한 번 직접 설치하세요.
 
 <details>
 <summary>GIF 설정</summary>

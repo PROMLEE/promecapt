@@ -6,4 +6,4 @@ Do not post a security-sensitive capture, credential or exploit with private dat
 
 From 1.1.2, official releases reuse a pinned self-signed code-signing certificate. They are not Apple-notarized. Earlier releases and local source builds use ad-hoc signing. Only download releases from this repository or build from reviewed source.
 
-From 1.1.0, Sparkle verifies Ed25519 signatures on update feeds and archives before installation. The update signing key is separate from the persistent macOS code-signing certificate. See [update security](docs/AUTO-UPDATE.md) and [code-signing maintenance](docs/CODE_SIGNING.md).
+From 1.1.0, Sparkle verifies Ed25519 signatures on update feeds and archives before installation. The update signing key is separate from the persistent macOS code-signing certificate. See [updates](docs/INSTALL.md#updates) and [release signing](docs/RELEASING.md#signing).

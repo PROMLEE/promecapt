@@ -24,7 +24,7 @@
 | **GIF** | 5–30fps，分辨率和时长设置，预览、复制、置顶、保存 |
 | **保存** | 在格式菜单中选择 PNG、JPEG 或 TIFF（记住上次选择），文件名包含日期和时间 |
 
-界面：한국어 · English · 日本語 · 简体中文。[功能限制（英语）](docs/FEATURES.md) · 1.1.0 起支持[手动和可选自动更新（英语）](docs/AUTO-UPDATE.md)。1.0.0 用户需先手动安装一次。
+界面：한국어 · English · 日本語 · 简体中文。[功能限制（英语）](docs/USAGE.md#features) · 1.1.0 起支持[手动和可选自动更新（英语）](docs/INSTALL.md#updates)。1.0.0 用户需先手动安装一次。
 
 <details>
 <summary>GIF 设置</summary>

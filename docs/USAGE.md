@@ -76,3 +76,19 @@ In the OCR result window, Command-C copies selected text, or all text when nothi
 The save panel suggests a name with the local date and time, such as `Promecapt 2026-11-23 20.41.05.png`, so saved files sort in capture order. GIF results use the same pattern with `.gif`.
 
 Choose **PNG**, **JPEG** or **TIFF** from the panel's **Format** menu. Changing the format updates the file name extension and keeps the rest of the name you typed. Typing a supported extension yourself also selects that format. The next save starts with the format you last saved; PNG is the default. JPEG has no transparency.
+
+## Features
+
+| Area | Included | Limits |
+| --- | --- | --- |
+| Capture | Region, window, accessible elements; target detail presets; square or aspect-constrained handles; editable pixel dimensions; shortcut card | Element detection depends on the target app's accessibility support |
+| Annotations | Pen, highlighter, shapes, arrows, text, numbers; optional automatic selection after drawing | Flattened images cannot recover old annotation objects |
+| Redaction | Mosaic, blur, opaque black box; numeric and wheel adjustment | Mosaic and blur are visual effects; use the opaque black box for complete coverage |
+| Pins | Move, resize, opacity, groups, hide, click-through recovery, persisted annotations | Full-image transformations flatten still-image annotations |
+| OCR | Full capture or selected region; editable result; local Vision processing | Korean and English recognition; UI language is separate |
+| History | `,` / `.` traversal, full screen context and original selection | Old cropped-only entries use the current desktop background |
+| GIF | 5–30 fps, long edge, time limit and cursor; region overlay; preview, copy, animated pin, save | One display; no audio or Promecapt windows; no annotation, rotation or frame editing |
+| Saving | PNG / JPEG / TIFF from the Format menu; last format remembered; readable date-and-time names | JPEG has no transparency; GIFs save as GIF only |
+| Languages | Korean, English, Japanese, Simplified Chinese; automatic or manual | Existing editors keep their creation-time language; native dialogs follow macOS |
+| Distribution | Apple Silicon and Intel DMG / ZIP; SHA-256 checksums; MIT | Persistent self-signed certificate; not Apple notarized |
+| Updates | Manual checks; optional automatic download and relaunch via Sparkle | Stable releases only; 1.0.0 needs one manual installation. See [Updates](INSTALL.md#updates). |

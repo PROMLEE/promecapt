@@ -109,8 +109,14 @@ if f'Current release: {version}.' not in (ROOT / 'llms.txt').read_text():
 if f'docs/releases/{version}.md' not in (ROOT / 'llms.txt').read_text():
     errors.append(f'llms.txt: link the {version} release notes')
 changelog = re.findall(r'^## (\S+)', (ROOT / 'CHANGELOG.md').read_text(), re.M)
-if not changelog or changelog[0] != version:
+# An optional "## Unreleased" section may open the changelog, once; nothing else may precede the first version.
+if changelog.count('Unreleased') > 1 or ('Unreleased' in changelog and changelog[0] != 'Unreleased'):
+    errors.append('CHANGELOG.md: "## Unreleased" must appear once, as the first ## heading')
+versioned = [index for index, heading in enumerate(changelog) if re.fullmatch(r'\d+(\.\d+)+', heading)]
+if not versioned or changelog[versioned[0]] != version:
     errors.append(f'CHANGELOG.md: first entry should be {version}')
+elif changelog[:versioned[0]] not in ([], ['Unreleased']):
+    errors.append(f'CHANGELOG.md: only "## Unreleased" may precede the first version entry, found {changelog[:versioned[0]]}')
 
 # Release notes: Markdown, changelog entry and four-language update-window notes.
 releases = ROOT / 'docs/releases'

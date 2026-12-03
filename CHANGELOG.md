@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.15
 
 - Choose PNG, JPEG or TIFF from a Format menu in the save panel. The file name extension follows the menu, and the next save starts with the format you last saved.
 - Suggest readable, sortable names such as `Promecapt 2026-11-23 20.41.05.png` for saved images and GIFs instead of a numeric timestamp.
+- Keep the capture toolbar above the shortcut panel, so a panel moved into a corner no longer covers its buttons.
+- Keep the shortcut panel's header under the pointer when it collapses or expands after moving to a top corner.
 
 ## 1.1.14
 

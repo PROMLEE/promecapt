@@ -152,9 +152,7 @@ Live Mac validation for the adaptive-toolbar build: the Move down button reorder
 - Automated: `CaptureHelpPlacement` checks in `scripts/Checks.swift` cover jumping to the corner farthest from the pointer, staying put while the pointer is elsewhere, moving before the pointer reaches its edge, preferring a corner clear of the selection, collapsed-panel dodging, no jump when no corner is clear, and the visible area with negative coordinates and above the Dock.
 - Pending live Mac verification: during region selection the panel leaves the pointer's path; after a region is chosen it stays put; **H** still hides it. The 12pt trigger distance is not checked by feel.
 
-## Save panel format and capture toolbar layering — 1.1.15 (unreleased)
-
-The 1.1.15 changes are listed under `## Unreleased` in `CHANGELOG.md`. The current release in `.release-version` is still 1.1.14.
+## Save panel format and capture toolbar layering — 1.1.15
 
 - Save format (#1) automated: `scripts/Checks.swift` covers the readable local date-and-time name, changing only a known image extension, and save format following the file extension. `Tests/PromecaptTests/SaveOptionsTests.swift` (XCTest, full Xcode) covers `testSuggestedNameIsReadableAndSortable`, `testReplacingExtensionKeepsTypedName`, `testFormatMatchingAndPreference` and `testPanelControllerKeepsFormatAndNameInStep`.
 - Save format (#1) pending live Mac verification: the native save panel's Format menu, extension changes, and the remembered format on the next save.

@@ -1,0 +1,38 @@
+{
+  "en": {
+    "heading": "What’s new in 1.1.15",
+    "changes": [
+      "The save panel has a Format menu for PNG, JPEG and TIFF and suggests readable date-and-time file names.",
+      "The capture toolbar stays above the shortcut panel, and the panel’s header stays in place near the top of the screen."
+    ],
+    "link": "View full release notes",
+    "notice": "Uses the existing production signing certificate. Apple notarization is not provided."
+  },
+  "ko": {
+    "heading": "1.1.15 업데이트 내용",
+    "changes": [
+      "저장 패널에 형식 메뉴(PNG·JPEG·TIFF)가 생겼고, 날짜·시간이 들어간 읽기 쉬운 파일 이름을 제안합니다.",
+      "캡처 도구 모음이 단축키 안내 창 위에 표시되며, 화면 위쪽에서 안내 창을 접거나 펼쳐도 머리글이 제자리에 있습니다."
+    ],
+    "link": "전체 릴리스 노트 보기",
+    "notice": "기존 고정 서명 인증서를 사용합니다. Apple 공증은 제공하지 않습니다."
+  },
+  "ja": {
+    "heading": "1.1.15 の更新内容",
+    "changes": [
+      "保存パネルにフォーマットメニュー（PNG・JPEG・TIFF）が加わり、日時入りの読みやすいファイル名を提案します。",
+      "キャプチャのツールバーはショートカット案内より前面に表示され、画面上部では案内のヘッダーが所定の位置に留まります。"
+    ],
+    "link": "リリースノートを見る",
+    "notice": "既存の署名証明書を使用します。Appleの公証は提供していません。"
+  },
+  "zh-Hans": {
+    "heading": "1.1.15 更新内容",
+    "changes": [
+      "保存面板新增格式菜单（PNG、JPEG、TIFF），并建议使用包含日期和时间的易读文件名。",
+      "截图工具栏保持在快捷键提示面板上方；面板在屏幕顶部收起或展开时，标题栏保持原位。"
+    ],
+    "link": "查看完整更新说明",
+    "notice": "使用现有的固定签名证书，未提供 Apple 公证。"
+  }
+}

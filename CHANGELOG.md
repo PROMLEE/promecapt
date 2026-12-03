@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Show the normal arrow instead of the capture crosshair while the OCR result window is open over a capture.
+- Copying OCR text from a capture (Copy all or Command-C) now closes the OCR window and ends the capture, so no capture overlay or crosshair stays behind. Copying from the editor or a pinned image closes only the OCR window.
+
 ## 1.1.15
 
 - Choose PNG, JPEG or TIFF from a Format menu in the save panel. The file name extension follows the menu, and the next save starts with the format you last saved.

@@ -2,7 +2,7 @@
   "en": {
     "heading": "What’s new in 1.1.18",
     "changes": [
-      "In the capture overlay, clicking a color with Pick color now shows Copied #RRGGBB in the toolbar for 1.5 seconds before the capture dimensions return.",
+      "In the capture overlay, clicking a color with Pick color shows Copied #RRGGBB for 1.5 seconds, then returns to the pick guidance while pick mode stays active; the capture dimensions return when pick mode ends.",
       "In pinned-image editing, the first canvas click after choosing Pick color now copies the sampled color instead of only focusing the pin window."
     ],
     "link": "View full release notes",
@@ -11,7 +11,7 @@
   "ko": {
     "heading": "1.1.18 업데이트 내용",
     "changes": [
-      "캡처 화면에서 색상 추출로 색을 클릭하면 도구 막대에 복사됨 #RRGGBB가 1.5초 동안 표시된 뒤 크기 조절 칸이 다시 나타납니다.",
+      "캡처 화면에서 색상 추출로 색을 클릭하면 도구 막대에 복사됨 #RRGGBB가 1.5초 동안 표시된 뒤 다시 색상 추출 안내 문구로 돌아가며, 색상 추출 모드를 끝내면 크기 조절 칸이 다시 나타납니다.",
       "고정 이미지 편집에서 색상 추출을 켠 뒤 첫 캔버스 클릭부터 샘플한 색이 복사됩니다. 이제 핀 창에 포커스만 맞추고 끝나지 않습니다."
     ],
     "link": "전체 릴리스 노트 보기",
@@ -20,7 +20,7 @@
   "ja": {
     "heading": "1.1.18 の更新内容",
     "changes": [
-      "キャプチャ画面で色を抽出して色をクリックすると、ツールバーにコピーしました #RRGGBB が 1.5 秒間表示され、その後サイズ調節欄に戻ります。",
+      "キャプチャ画面で色を抽出して色をクリックすると、ツールバーにコピーしました #RRGGBB が 1.5 秒間表示された後、色の抽出の案内に戻ります。色の抽出を終了するとサイズ調節欄が戻ります。",
       "固定画像の編集で色の抽出を選んだ後、キャンバスの最初のクリックからサンプルした色がコピーされます。ピンウインドウにフォーカスするだけで終わらなくなりました。"
     ],
     "link": "リリースノートを見る",
@@ -29,7 +29,7 @@
   "zh-Hans": {
     "heading": "1.1.18 更新内容",
     "changes": [
-      "在截图画面中使用拾取颜色点击颜色后，工具栏会显示已复制 #RRGGBB 1.5 秒，然后恢复尺寸调节栏。",
+      "在截图画面中使用拾取颜色点击颜色后，工具栏会显示已复制 #RRGGBB 1.5 秒，然后返回拾取颜色提示；退出拾色后恢复尺寸调节栏。",
       "在固定图片编辑中选择拾取颜色后，画布的第一次点击就会复制采样到的颜色，而不再只是让固定窗口获得焦点。"
     ],
     "link": "查看完整更新说明",

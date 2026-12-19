@@ -2,7 +2,7 @@
 
 ## 1.1.18
 
-- Show the copied-color confirmation (`Copied #RRGGBB`) in the capture toolbar for 1.5 seconds while using Pick color, then restore the capture dimensions control.
+- Show the copied-color confirmation (`Copied #RRGGBB`) in the capture toolbar for 1.5 seconds while using Pick color; the pick guidance returns while pick mode stays active, and the capture dimensions control returns when pick mode ends.
 - In pinned-image editing, the first canvas click after activating Pick color now copies the sampled color instead of only focusing the pin window.
 
 ## 1.1.17

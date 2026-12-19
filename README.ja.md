@@ -18,6 +18,7 @@
 | --- | --- |
 | **キャプチャ** | 領域・ウィンドウ・アクセシブルなアプリ要素 |
 | **注釈** | ペン・図形・矢印・文字・番号、再選択して編集 |
+| **色を抽出** | ピクセルを拡大したルーペで色を確認、クリックで `#RRGGBB` をコピー |
 | **マスキング** | モザイク・ぼかし・不透明な黒塗り |
 | **固定** | 画像・アニメーションGIF、ズーム・透明度・グループ |
 | **OCR** | 選択領域の韓国語・英語をローカル認識 |
@@ -62,7 +63,7 @@ UI: 한국어 · English · 日本語 · 简体中文。[機能の制限（英�
 
 ```sh
 xcode-select --install # complete the installer before continuing
-git clone --branch v1.1.16 --depth 1 https://github.com/PROMLEE/promecapt.git
+git clone --branch v1.1.17 --depth 1 https://github.com/PROMLEE/promecapt.git
 cd promecapt
 bash scripts/package.sh
 mkdir -p "$HOME/Applications"

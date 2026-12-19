@@ -18,6 +18,7 @@
 | --- | --- |
 | **캡처** | 영역·창·앱 내부 요소 자동 감지 |
 | **주석** | 펜·도형·화살표·글자·번호, 다시 선택해 수정 |
+| **색상 추출** | 픽셀을 확대한 돋보기로 색 확인, 클릭하면 `#RRGGBB` 복사 |
 | **가리기** | 모자이크·블러·불투명 블랙박스 |
 | **화면 고정** | 이미지·움직이는 GIF, 확대·투명도·그룹 |
 | **OCR** | 필요한 영역만 지정해 한국어·영어 인식 |
@@ -62,7 +63,7 @@ UI: 한국어 · English · 日本語 · 简体中文. [기능 제한(영어)](d
 
 ```sh
 xcode-select --install # complete the installer before continuing
-git clone --branch v1.1.16 --depth 1 https://github.com/PROMLEE/promecapt.git
+git clone --branch v1.1.17 --depth 1 https://github.com/PROMLEE/promecapt.git
 cd promecapt
 bash scripts/package.sh
 mkdir -p "$HOME/Applications"

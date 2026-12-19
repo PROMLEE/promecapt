@@ -71,6 +71,12 @@ Drag empty space in a capture or pin-edit toolbar to move it. The position is re
 
 In the OCR result window, Command-C copies selected text, or all text when nothing is selected, and closes the window after a successful copy. Copy all also closes the window. An empty result leaves the clipboard unchanged.
 
+## Color picker — 1.1.17
+
+**Pick color** is available in the capture toolbar, pinned-image editing and the standalone image editor. Hover over the image to see a 13×13 backing-pixel loupe (Retina-aware) with a swatch and the uppercase `#RRGGBB` color under the pointer. Click to copy the hex value to the clipboard and show `Copied #RRGGBB` for 1.5 seconds while staying in pick mode.
+
+Esc, selecting a drawing tool, starting OCR selection or ending the capture leaves pick mode. The sample includes annotations already drawn when pick mode starts, because the rendered image is snapshotted at activation. The tool is visible by default and can be reordered or hidden in Settings → Tools.
+
 ## Saving images
 
 The save panel suggests a name with the local date and time, such as `Promecapt 2026-11-23 20.41.05.png`, so saved files sort in capture order. GIF results use the same pattern with `.gif`.
@@ -83,6 +89,7 @@ Choose **PNG**, **JPEG** or **TIFF** from the panel's **Format** menu. Changing 
 | --- | --- | --- |
 | Capture | Region, window, accessible elements; target detail presets; square or aspect-constrained handles; editable pixel dimensions; shortcut card | Element detection depends on the target app's accessibility support |
 | Annotations | Pen, highlighter, shapes, arrows, text, numbers; optional automatic selection after drawing | Flattened images cannot recover old annotation objects |
+| Color picker | 13×13-pixel magnified loupe in capture, pin edit and editor; click copies uppercase `#RRGGBB` | Hex only; samples the rendered image including existing annotations; picking does not end the capture or editor |
 | Redaction | Mosaic, blur, opaque black box; numeric and wheel adjustment | Mosaic and blur are visual effects; use the opaque black box for complete coverage |
 | Pins | Move, resize, opacity, groups, hide, click-through recovery, persisted annotations | Full-image transformations flatten still-image annotations |
 | OCR | Full capture or selected region; editable result; local Vision processing | Korean and English recognition; UI language is separate |

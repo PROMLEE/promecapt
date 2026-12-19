@@ -276,6 +276,7 @@ final class CaptureView: NSView {
         bar.onTool = { [weak self] tool in
             guard let self else { return }
             self.canvas.flushText()
+            if self.canvas.isPickingColor { self.canvas.cancelColorPick() }
             self.tool = tool
             if let tool { self.canvas.tool = tool }
             else { self.canvas.selectAnnotation(nil) }
@@ -300,6 +301,8 @@ final class CaptureView: NSView {
         bar.onCancel = { [weak self] in self?.onCancel?() }
         bar.onOCR = { [weak self] in self?.readOCR(partial: false) }
         bar.onOCRRegion = { [weak self] in self?.readOCR(partial: true) }
+        bar.onPickColor = { [weak self] in self?.canvas.toggleColorPick() }
+        canvas.onPickColor = { [weak self] hex in self?.bar.showPickedColor(hex) }
         let tracking = NSTrackingArea(rect: .zero, options: [.activeAlways, .mouseMoved, .cursorUpdate, .inVisibleRect], owner: self)
         addTrackingArea(tracking)
         setAccessibilityElement(true)
@@ -322,9 +325,10 @@ final class CaptureView: NSView {
     override func resetCursorRects() {
         super.resetCursorRects()
         guard interactionActive, window?.isVisible == true else { return }
-        addCursorRect(bounds, cursor: tool == .select ? .arrow : tool == .text ? .iBeam : .crosshair)
+        addCursorRect(bounds, cursor: canvas.isPickingColor ? .arrow : tool == .select ? .arrow : tool == .text ? .iBeam : .crosshair)
         if selection.isValid {
-            if canvas.isSelectingOCR { addCursorRect(selection.rect, cursor: .crosshair) }
+            if canvas.isPickingColor { addCursorRect(selection.rect, cursor: .crosshair) }
+            else if canvas.isSelectingOCR { addCursorRect(selection.rect, cursor: .crosshair) }
             else if tool == nil {
                 addCursorRect(selection.rect, cursor: .openHand)
                 for handle in CaptureSelection.Handle.allCases {
@@ -348,6 +352,7 @@ final class CaptureView: NSView {
         if shortcutHelp.frame.contains(point) { return shortcutHelp.hitTest(point) ?? shortcutHelp }
         if let input = canvas.activeTextInput, input.window === window, input.frame.contains(point) { return canvas.hitTest(point) }
         if canvas.isSelectingOCR, selection.isValid, selection.rect.contains(point) { return canvas.hitTest(point) }
+        if canvas.isPickingColor, selection.isValid, selection.rect.contains(point) { return canvas.hitTest(point) }
         if tool != nil && selection.isValid && selection.handle(at: point) == nil && selection.rect.insetBy(dx: 5, dy: 5).contains(point) {
             return canvas.hitTest(point)
         }
@@ -356,6 +361,7 @@ final class CaptureView: NSView {
     override func mouseDown(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
         guard bar.isHidden || !bar.frame.contains(p) else { return }
+        if canvas.isPickingColor { return }
         canvas.flushText()
         window?.makeFirstResponder(self)
         downPoint = p
@@ -402,6 +408,10 @@ final class CaptureView: NSView {
         guard overlayOwnsPointer(window) else { return }
         if shortcutHelp.frame.contains(p) { NSCursor.arrow.set(); return }
         if !bar.isHidden && bar.frame.contains(p) { NSCursor.arrow.set() }
+        else if canvas.isPickingColor {
+            if selection.isValid && selection.rect.contains(p) { NSCursor.crosshair.set() }
+            else { NSCursor.arrow.set() }
+        }
         else if canvas.isSelectingOCR && selection.rect.contains(p) { NSCursor.crosshair.set() }
         else if selection.isValid && tool == nil, let handle = selection.handle(at: p) {
             let cursor: NSCursor = [.west,.east].contains(handle) ? .resizeLeftRight : [.north,.south].contains(handle) ? .resizeUpDown : .arrow

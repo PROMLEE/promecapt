@@ -28,6 +28,7 @@ final class AnnotationBar: NSView {
     private var recordButton: NSButton?
     var onOCRRegion: (() -> Void)?
     var onOCR: (() -> Void)?
+    var onPickColor: (() -> Void)?
     var onColor: ((NSColor) -> Void)?
     var onParameter: ((CGFloat) -> Void)?
     var onConcealStyle: ((ConcealStyle) -> Void)?
@@ -36,7 +37,12 @@ final class AnnotationBar: NSView {
     private let colorWell = AnnotationColorWell(frame: NSRect(x: 0, y: 0, width: 30, height: 26))
     private var selectedTool: DrawingTool?
     private var ocrButton: NSButton?
+    private var eyedropperButton: NSButton?
     private var infoBeforeOCR: String?
+    private var infoBeforePicking: String?
+    private var pickedMessage: String?
+    private var pickTimer: DispatchWorkItem?
+    private var picking = false
     private static let tools = DrawingTool.allCases.filter { $0 != .crop }
     let info = ToolbarTextField(labelWithString: L("드래그하여 영역 선택"))
     private var toolButtons: [NSButton] = []
@@ -76,7 +82,10 @@ final class AnnotationBar: NSView {
         top.addArrangedSubview(info); top.addArrangedSubview(more)
         hideTip(); onSizeChange?()
     }
-    deinit { if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) } }
+    deinit {
+        pickTimer?.cancel()
+        if let preferenceObserver { NotificationCenter.default.removeObserver(preferenceObserver) }
+    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -134,12 +143,16 @@ final class AnnotationBar: NSView {
         top.addArrangedSubview(info)
         for (symbol, action, tip) in [("arrow.uturn.backward", #selector(undoAction), L("실행 취소 (⌘Z)")), ("arrow.uturn.forward", #selector(redoAction), L("다시 실행 (⌘⇧Z)")),
                                      ("text.viewfinder", #selector(ocrAction), L("OCR: 캡처 전체 읽기 · ⌥클릭 부분 영역 지정 · O 전체 / Shift+O 부분")),
+                                     ("eyedropper", #selector(eyedropperAction), L("색상 추출: 이미지 위를 움직여 색을 확인하고 클릭하여 #RRGGBB 복사 · Esc 취소")),
                                      ("doc.on.doc", #selector(copyAction), L("주석을 포함한 이미지를 클립보드에 복사 (⌘C)")),
                                      ("record.circle", #selector(recordAction), L("선택 영역 GIF 녹화 · 프레임·해상도는 설정 → GIF에서 변경")),
                                      ("square.and.arrow.down", #selector(saveAction), L("주석을 포함한 이미지 저장 (⌘S)")),
                                      ("pin", #selector(pinAction), L("캡처를 화면에 고정하거나 고정 주석 편집 적용 (⌘Enter)")),
                                      ("xmark", #selector(cancelAction), L("캡처 또는 고정 주석 편집 취소"))] {
-            let button = AnnotationButton(image: NSImage(systemSymbolName: symbol, accessibilityDescription: tip) ?? NSImage(), target: self, action: action)
+            let icon = NSImage(systemSymbolName: symbol, accessibilityDescription: tip)
+                ?? (symbol == "eyedropper" ? NSImage(systemSymbolName: "paintbrush", accessibilityDescription: tip) : nil)
+                ?? NSImage()
+            let button = AnnotationButton(image: icon, target: self, action: action)
             button.bezelStyle = .regularSquare
             button.isBordered = false
             button.setButtonType(.momentaryPushIn)
@@ -152,11 +165,13 @@ final class AnnotationBar: NSView {
             button.toolTip = tip
             if action == #selector(recordAction) { recordButton = button; button.isHidden = onRecord == nil }
             if action == #selector(ocrAction) { button.setButtonType(.pushOnPushOff); button.indicatesSelection = true; ocrButton = button }
+            if action == #selector(eyedropperAction) { button.setButtonType(.pushOnPushOff); button.indicatesSelection = true; eyedropperButton = button }
             let item: ToolbarItem
             switch action {
             case #selector(undoAction): item = .undo
             case #selector(redoAction): item = .redo
             case #selector(ocrAction): item = .ocr
+            case #selector(eyedropperAction): item = .eyedropper
             case #selector(copyAction): item = .copy
             case #selector(recordAction): item = .record
             case #selector(saveAction): item = .save
@@ -338,7 +353,7 @@ final class AnnotationBar: NSView {
         button.setAccessibilityLabel(index < 0 ? L("캡처 영역 이동 / 크기 조절") : L(Self.tools[index].rawValue))
         button.widthAnchor.constraint(equalToConstant: 28).isActive = true
         button.heightAnchor.constraint(equalToConstant: 28).isActive = true
-        let item = ToolbarItem.allCases[index + 1]
+        let item = index < 0 ? ToolbarItem.region : ToolbarItem.drawingToolItems[index]
         button.identifier = .init("toolbar-" + item.rawValue)
         itemButtons[item] = button
         toolButtons.append(button)
@@ -358,8 +373,12 @@ final class AnnotationBar: NSView {
     }
     @objc private func menuTool(_ sender: NSMenuItem) {
         let item = ToolbarItem.allCases[sender.tag]
-        if sender.tag < 11 { choose(sender.tag - 1); onUserToolSelection?(selectedTool); return }
+        if item == .region { choose(-1); onUserToolSelection?(selectedTool); return }
+        if let index = ToolbarItem.drawingToolItems.firstIndex(of: item) {
+            choose(index); onUserToolSelection?(selectedTool); return
+        }
         switch item {
+        case .eyedropper: eyedropperAction()
         case .undo: undoAction()
         case .redo: redoAction()
         case .ocr: ocrAction()
@@ -379,27 +398,71 @@ final class AnnotationBar: NSView {
         onTool?(selectedTool)
         onSizeChange?()
     }
+    func showPickedColor(_ hex: String) {
+        pickedMessage = hex
+        pickTimer?.cancel()
+        info.stringValue = L("복사됨 {0}", hex)
+        info.toolTip = info.stringValue
+        captureHelpLabels()
+        let task = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.pickTimer = nil
+            self.pickedMessage = nil
+            if self.picking {
+                self.info.stringValue = L("색상 추출: 이미지 위를 움직여 색을 확인하고 클릭하여 #RRGGBB 복사 · Esc 취소")
+            } else if let previous = self.infoBeforePicking {
+                self.infoBeforePicking = nil
+                self.info.stringValue = previous
+            }
+            self.info.toolTip = self.info.stringValue
+            self.captureHelpLabels()
+        }
+        pickTimer = task
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: task)
+    }
+    private func cancelPickMessage() {
+        pickTimer?.cancel(); pickTimer = nil; pickedMessage = nil
+    }
     func sync(with canvas: CanvasView) {
         colorWell.color = canvas.color
         if selectedTool != nil {
             let index = Self.tools.firstIndex(of: canvas.tool)!
             for button in toolButtons { button.state = button.tag == index ? .on : .off }
         }
+        let isPicking = canvas.isPickingColor
+        picking = isPicking
         ocrButton?.state = canvas.isSelectingOCR ? .on : .off
-        if canvas.isSelectingOCR {
-            if infoBeforeOCR == nil { infoBeforeOCR = info.stringValue }
+        eyedropperButton?.state = isPicking ? .on : .off
+        if canvas.isSelectingOCR && infoBeforeOCR == nil { infoBeforeOCR = info.stringValue }
+        if isPicking && infoBeforePicking == nil { infoBeforePicking = info.stringValue }
+        if !canvas.isSelectingOCR, let previous = infoBeforeOCR {
+            infoBeforeOCR = nil
+            if !isPicking { info.stringValue = previous }
+        }
+        if !isPicking {
+            cancelPickMessage()
+            if let previous = infoBeforePicking {
+                infoBeforePicking = nil
+                if !canvas.isSelectingOCR { info.stringValue = previous }
+            }
+        }
+        if isPicking {
+            if let message = pickedMessage { info.stringValue = L("복사됨 {0}", message) }
+            else { info.stringValue = L("색상 추출: 이미지 위를 움직여 색을 확인하고 클릭하여 #RRGGBB 복사 · Esc 취소") }
+        } else if canvas.isSelectingOCR {
             info.stringValue = L("OCR: 글자 범위 드래그 · Esc 취소")
-        } else if let previous = infoBeforeOCR { info.stringValue = previous; infoBeforeOCR = nil }
+        }
         let conceal = selectedTool != nil && canvas.effectiveTool == .conceal
         styles.isEnabled = conceal
-        updateOptions(tool: canvas.effectiveTool, active: selectedTool != nil && !canvas.isSelectingOCR, style: canvas.concealStyle)
+        let modal = canvas.isSelectingOCR || isPicking
+        updateOptions(tool: canvas.effectiveTool, active: selectedTool != nil && !modal, style: canvas.concealStyle)
         styles.selectItem(at: ConcealStyle.allCases.firstIndex(of: canvas.concealStyle)!)
         parameter.minValue = conceal ? 2 : 1
         parameter.maxValue = conceal ? 80 : 32
         parameter.doubleValue = Double(canvas.parameterValue)
-        parameter.isEnabled = !canvas.isSelectingOCR && selectedTool != nil && canvas.parameterIsEnabled
+        parameter.isEnabled = !modal && selectedTool != nil && canvas.parameterIsEnabled
         parameter.updateAccessibility(conceal ? L("가리기 세기") : L("주석 두께"))
-        updateRegionSizeVisibility(selectingOCR: canvas.isSelectingOCR)
+        updateRegionSizeVisibility(selectingOCR: modal)
         info.toolTip = info.stringValue
         captureHelpLabels()
         onSizeChange?()
@@ -426,5 +489,9 @@ final class AnnotationBar: NSView {
         window?.makeFirstResponder(nil)
         if NSApp.currentEvent?.modifierFlags.contains(.option) == true, let onOCRRegion { onOCRRegion() }
         else { onOCR?() }
+    }
+    @objc private func eyedropperAction() {
+        window?.makeFirstResponder(nil)
+        onPickColor?()
     }
 }

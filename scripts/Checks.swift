@@ -52,6 +52,113 @@ import ImageIO
             filtered.draw(in: area, from: area, operation: .copy, fraction: 1)
         }
     }
+    static func colorPickerChecks() {
+        let solid = Imaging.render(size: NSSize(width: 40, height: 30)) {
+            NSColor(srgbRed: CGFloat(0x1C) / 255, green: CGFloat(0xA7) / 255, blue: CGFloat(0xFF) / 255, alpha: 1).setFill()
+            NSRect(x: 0, y: 0, width: 40, height: 30).fill()
+        }
+        check(Imaging.hexColor(in: solid, at: NSPoint(x: 0.5, y: 0.5)) == "#1CA7FF"
+                && Imaging.hexColor(in: solid, at: NSPoint(x: 20, y: 15)) == "#1CA7FF"
+                && Imaging.hexColor(in: solid, at: NSPoint(x: 39.5, y: 29.5)) == "#1CA7FF",
+              "solid color image samples exact uppercase #RRGGBB at several points")
+
+        let gradient = gradientImage(width: 32, height: 24)
+        let samples: [(x: Int, yFromBottom: Int)] = [(0, 0), (5, 6), (15, 12), (31, 23), (20, 4)]
+        var gradientMatches = true
+        for sample in samples {
+            let expected = pixel(gradient, sample.x, 24 - 1 - sample.yFromBottom)
+            let got = Imaging.hexColor(in: gradient, at: NSPoint(x: CGFloat(sample.x) + 0.5, y: CGFloat(sample.yFromBottom) + 0.5))
+            if got != expected { gradientMatches = false }
+        }
+        check(gradientMatches, "multi-pixel gradient samples match distinct interior backing pixels")
+
+        let bands = Imaging.render(size: NSSize(width: 8, height: 8)) {
+            NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1).setFill()
+            NSRect(x: 0, y: 0, width: 8, height: 4).fill()
+            NSColor(srgbRed: 0, green: 0, blue: 1, alpha: 1).setFill()
+            NSRect(x: 0, y: 4, width: 8, height: 4).fill()
+        }
+        check(Imaging.hexColor(in: bands, at: NSPoint(x: 4, y: 7.5)) == "#0000FF"
+                && Imaging.hexColor(in: bands, at: NSPoint(x: 4, y: 0.5)) == "#FF0000",
+              "bottom-left image coordinates sample the top row for a point near the top")
+
+        let retinaRep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 4, pixelsHigh: 4, bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+            .retagging(with: .sRGB)!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: retinaRep)
+        for (x, y, color) in [(0, 0, NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)),
+                              (2, 0, NSColor(srgbRed: 0, green: 1, blue: 0, alpha: 1)),
+                              (0, 2, NSColor(srgbRed: 0, green: 0, blue: 1, alpha: 1)),
+                              (2, 2, NSColor(srgbRed: 1, green: 1, blue: 0, alpha: 1))] {
+            color.setFill(); NSRect(x: x, y: y, width: 2, height: 2).fill()
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        retinaRep.size = NSSize(width: 2, height: 2)
+        let retina = NSImage(size: NSSize(width: 2, height: 2))
+        retina.addRepresentation(retinaRep)
+        let retinaBitmap = Imaging.bitmap(retina)!
+        check(retinaBitmap.pixelsWide == 4 && retinaBitmap.pixelsHigh == 4 && retina.size == NSSize(width: 2, height: 2)
+                && Imaging.hexColor(in: retina, at: NSPoint(x: 0.5, y: 0.5)) == "#FF0000"
+                && Imaging.hexColor(in: retina, at: NSPoint(x: 1.5, y: 0.5)) == "#00FF00"
+                && Imaging.hexColor(in: retina, at: NSPoint(x: 0.5, y: 1.5)) == "#0000FF"
+                && Imaging.hexColor(in: retina, at: NSPoint(x: 1.5, y: 1.5)) == "#FFFF00",
+              "Retina 2x backing bitmap maps image points to the expected pixels")
+
+        let topRight = pixel(gradient, 31, 0)
+        let bottomLeft = pixel(gradient, 0, 23)
+        check(Imaging.hexColor(in: gradient, at: NSPoint(x: 32, y: 24)) == topRight
+                && Imaging.hexColor(in: gradient, at: NSPoint(x: 1000, y: 1000)) == topRight
+                && Imaging.hexColor(in: gradient, at: NSPoint(x: -5, y: -5)) == bottomLeft,
+              "color sampling clamps points at the image edges and beyond")
+        check(Imaging.hexColor(in: NSImage(), at: .zero) == nil, "empty image color sampling returns nil safely")
+
+        check(ToolbarItem.allCases.firstIndex(of: .eyedropper) == ToolbarItem.allCases.firstIndex(of: .conceal)! + 1
+                && ToolbarItem.allCases.firstIndex(of: .eyedropper)! + 1 == ToolbarItem.allCases.firstIndex(of: .undo)!,
+              "eyedropper toolbar item sits immediately after conceal and before undo")
+        check(!ToolbarItem.defaultHidden.contains("eyedropper")
+                && ToolbarItem.defaultHidden.isSuperset(of: ["undo", "redo", "close"]),
+              "eyedropper is visible by default while undo, redo and close stay hidden")
+        let savedHidden = UserDefaults.standard.object(forKey: ToolbarItem.key)
+        UserDefaults.standard.removeObject(forKey: ToolbarItem.key)
+        defer {
+            if let savedHidden { UserDefaults.standard.set(savedHidden, forKey: ToolbarItem.key) }
+            else { UserDefaults.standard.removeObject(forKey: ToolbarItem.key) }
+        }
+        check(ToolbarItem.eyedropper.isVisible && !ToolbarItem.undo.isVisible && !ToolbarItem.redo.isVisible && !ToolbarItem.close.isVisible,
+              "default toolbar visibility includes eyedropper and hides undo, redo and close")
+        let normalized = ToolbarItem.normalizedOrder(["eyedropper", "pencil"])
+        check(normalized.first == .eyedropper && normalized[1] == .pencil && normalized.count == ToolbarItem.allCases.count
+                && Set(normalized).count == normalized.count,
+              "normalized toolbar order preserves eyedropper and appends missing items once")
+        let expectedDrawingItems: [ToolbarItem] = [.select, .pencil, .marker, .rectangle, .ellipse, .line, .arrow, .text, .number, .conceal]
+        check(ToolbarItem.drawingToolItems == expectedDrawingItems
+                && ToolbarItem.drawingToolItems == Array(ToolbarItem.allCases.dropFirst().prefix(10)),
+              "explicit drawing-tool toolbar mapping stays correct")
+
+        let pickCanvas = CanvasView(image: solid)
+        pickCanvas.tool = .rectangle
+        let annotation = AnnotationObject(tool: .rectangle, points: [NSPoint(x: 4, y: 4), NSPoint(x: 20, y: 20)],
+            color: AnnotationColor(.systemRed), lineWidth: 4, strength: 14, concealStyle: .mosaic)
+        pickCanvas.addAnnotation(annotation)
+        pickCanvas.selectAnnotation(annotation.id)
+        pickCanvas.beginColorPick()
+        check(pickCanvas.isPickingColor && pickCanvas.selectedID == nil && pickCanvas.tool == .rectangle,
+              "color picker starts without selection and preserves the drawing tool")
+        let escape = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                                      context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: KeyCode.escape)!
+        check(pickCanvas.handleSelectionKey(escape) && !pickCanvas.isPickingColor && pickCanvas.tool == .rectangle,
+              "Escape cancels color picking before other capture shortcuts")
+        pickCanvas.beginColorPick()
+        pickCanvas.tool = .pencil
+        check(!pickCanvas.isPickingColor && pickCanvas.tool == .pencil, "choosing a drawing tool leaves color picking")
+        pickCanvas.beginColorPick()
+        pickCanvas.beginOCRSelection { _ in }
+        check(!pickCanvas.isPickingColor && pickCanvas.isSelectingOCR, "starting OCR selection cancels color picking")
+        pickCanvas.beginColorPick()
+        check(pickCanvas.isPickingColor && !pickCanvas.isSelectingOCR, "starting color picking cancels OCR selection")
+        check(pickCanvas.cancelInteraction() && !pickCanvas.isPickingColor, "cancelInteraction stops color picking")
+    }
     static func imagingAndRenderChecks() {
         // Image filtering must match the PNG reference pixel for pixel, including boundary inputs.
         let gradient = gradientImage(width: 64, height: 64)
@@ -700,6 +807,7 @@ import ImageIO
         check(rebuiltPins.map { $0.0.id } == [stablePin.id], "damaged pin index is rebuilt instead of discarding pin images")
         check(FileManager.default.fileExists(atPath: pinFile.path), "pin image survives a damaged index")
         stablePin.close()
+        colorPickerChecks()
         imagingAndRenderChecks()
         print("\(count) checks passed")
         if let index = CommandLine.arguments.firstIndex(of: "--fixture"), CommandLine.arguments.count > index + 1 {

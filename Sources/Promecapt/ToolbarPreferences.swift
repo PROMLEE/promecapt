@@ -3,11 +3,14 @@ import AppKit
 /// Stable preference IDs; hiding a button never disables its action or shortcut.
 enum ToolbarItem: String, CaseIterable {
     case region, select, pencil, marker, rectangle, ellipse, line, arrow, text, number, conceal
+    case eyedropper
     case undo, redo, ocr, record, copy, save, pin, close
     static let changed = Notification.Name("PromecaptToolbarChanged")
     static let key = "captureToolbarHiddenItems"
     static let defaultHidden: Set<String> = ["undo", "redo", "close"]
     static let orderKey = "captureToolbarOrder"
+    /// Toolbar items that map one-to-one to `DrawingTool.allCases` without crop.
+    static let drawingToolItems: [Self] = [.select, .pencil, .marker, .rectangle, .ellipse, .line, .arrow, .text, .number, .conceal]
     static func normalizedOrder(_ values: [String]) -> [Self] {
         var result: [Self] = []
         for value in values { if let item = Self(rawValue: value), !result.contains(item) { result.append(item) } }
@@ -39,6 +42,7 @@ enum ToolbarItem: String, CaseIterable {
         case .text: return L("텍스트")
         case .number: return L("번호")
         case .conceal: return L("가리기")
+        case .eyedropper: return L("색상 추출")
         case .undo: return L("실행 취소 (⌘Z)")
         case .redo: return L("다시 실행 (⌘⇧Z)")
         case .ocr: return "OCR"

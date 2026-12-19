@@ -170,6 +170,8 @@ final class PinController: NSWindowController, NSWindowDelegate {
         bar.onOCRRegion = { [weak self, weak canvas] in
             canvas?.beginOCRSelection { [weak self] image in OCRResultController.present(image, parent: self?.window) }
         }
+        bar.onPickColor = { [weak canvas] in canvas?.toggleColorPick() }
+        canvas.onPickColor = { [weak bar] hex in bar?.showPickedColor(hex) }
         bar.onSizeChange = { [weak self] in self?.positionTools() }
         bar.onDrag = { [weak self, weak tools] delta in
             guard let self, let tools else { return }
@@ -182,7 +184,7 @@ final class PinController: NSWindowController, NSWindowDelegate {
         positionTools()
         canvas.onShortcut = { [weak self, weak bar] event in
             guard let self else { return false }
-            if event.keyCode == KeyCode.space && self.editCanvas?.activeTextInput == nil { self.finishEditing(apply: true); return true }
+            if event.keyCode == KeyCode.space && self.editCanvas?.activeTextInput == nil && self.editCanvas?.isPickingColor != true { self.finishEditing(apply: true); return true }
             if event.keyCode == KeyCode.escape { self.finishEditing(apply: false); return true }
             if event.keyCode == KeyCode.o, event.modifierFlags.intersection([.command, .option, .control]).isEmpty {
                 if event.modifierFlags.contains(.shift) { bar?.onOCRRegion?() }

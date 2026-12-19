@@ -2,6 +2,13 @@ import AppKit
 import CoreImage
 import Vision
 
+struct PixelSample: Equatable {
+    let red: UInt8
+    let green: UInt8
+    let blue: UInt8
+    var hex: String { String(format: "#%02X%02X%02X", red, green, blue) }
+}
+
 enum Imaging {
     static func bitmap(_ image: NSImage) -> NSBitmapImageRep? {
         guard let data = image.tiffRepresentation else { return nil }
@@ -102,6 +109,48 @@ enum Imaging {
         let rgb = color.usingColorSpace(.sRGB) ?? .black
         return String(format: "#%02X%02X%02X", Int((rgb.redComponent * 255).rounded()),
                       Int((rgb.greenComponent * 255).rounded()), Int((rgb.blueComponent * 255).rounded()))
+    }
+
+    /// Maps a point in image coordinates (origin bottom-left, points in `0..<image.size`) to a backing bitmap pixel.
+    /// The returned row starts at the top of the bitmap; out-of-range points clamp to the nearest edge pixel.
+    static func pixelIndex(in image: NSImage, bitmap: NSBitmapImageRep? = nil, at point: NSPoint) -> (x: Int, row: Int)? {
+        guard point.x.isFinite, point.y.isFinite,
+              let rep = bitmap ?? self.bitmap(image),
+              rep.pixelsWide > 0, rep.pixelsHigh > 0 else { return nil }
+        let width = image.size.width > 0 ? image.size.width : CGFloat(rep.pixelsWide)
+        let height = image.size.height > 0 ? image.size.height : CGFloat(rep.pixelsHigh)
+        func edgeIndex(_ raw: CGFloat, count: Int) -> Int {
+            let value = floor(raw)
+            return Int(min(CGFloat(count - 1), max(0, value)))
+        }
+        let x = edgeIndex(point.x * CGFloat(rep.pixelsWide) / width, count: rep.pixelsWide)
+        let fromBottom = edgeIndex(point.y * CGFloat(rep.pixelsHigh) / height, count: rep.pixelsHigh)
+        return (x, rep.pixelsHigh - 1 - fromBottom)
+    }
+
+    /// Reads a pixel from a bitmap, clamping coordinates to the image edges so loupe patches repeat edge pixels.
+    static func sample(_ bitmap: NSBitmapImageRep, x: Int, row: Int) -> PixelSample? {
+        guard bitmap.pixelsWide > 0, bitmap.pixelsHigh > 0 else { return nil }
+        let cx = min(bitmap.pixelsWide - 1, max(0, x))
+        let cy = min(bitmap.pixelsHigh - 1, max(0, row))
+        if !bitmap.isPlanar, bitmap.samplesPerPixel >= 3 {
+            var channels = [Int](repeating: 0, count: bitmap.samplesPerPixel)
+            bitmap.getPixel(&channels, atX: cx, y: cy)
+            let divisor = bitmap.bitsPerSample > 8 ? CGFloat((1 << min(bitmap.bitsPerSample, 16)) - 1) : 255
+            func byte(_ value: Int) -> UInt8 {
+                UInt8(min(255, max(0, Int((CGFloat(value) / divisor * 255).rounded()))))
+            }
+            return PixelSample(red: byte(channels[0]), green: byte(channels[1]), blue: byte(channels[2]))
+        }
+        guard let color = bitmap.colorAt(x: cx, y: cy)?.usingColorSpace(.sRGB) else { return nil }
+        func byte(_ value: CGFloat) -> UInt8 { UInt8(min(255, max(0, Int((value * 255).rounded())))) }
+        return PixelSample(red: byte(color.redComponent), green: byte(color.greenComponent), blue: byte(color.blueComponent))
+    }
+
+    /// Returns the uppercase `#RRGGBB` color at an image point (origin bottom-left, coordinates in points).
+    static func hexColor(in image: NSImage, at point: NSPoint) -> String? {
+        guard let rep = bitmap(image), let index = pixelIndex(in: image, bitmap: rep, at: point) else { return nil }
+        return sample(rep, x: index.x, row: index.row)?.hex
     }
 
     static func parseColor(_ string: String) -> NSColor? {

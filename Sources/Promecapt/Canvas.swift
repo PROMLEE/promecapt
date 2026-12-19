@@ -25,6 +25,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         get { currentTool }
         set {
             if isSelectingOCR { cancelOCRSelection() }
+            if isPickingColor { cancelColorPick() }
             parameterScroll.reset()
             currentTool = newValue; if newValue != .select { selectedID = nil }; refreshParameters()
         }
@@ -32,12 +33,45 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     private(set) var isSelectingOCR = false
     private var ocrLimit = NSRect.zero
     private var ocrCompletion: ((NSImage) -> Void)?
+    private(set) var isPickingColor = false
+    var onPickColor: ((String) -> Void)?
+    private var pickSnapshot: NSImage?
+    private var pickBitmap: NSBitmapImageRep?
+    private var hoverLocal: NSPoint?
+    private var hoverHex: String?
+    private var hoverPatch: [PixelSample] = []
+    private var colorTrackingArea: NSTrackingArea?
+    func beginColorPick() {
+        guard !isPickingColor else { return }
+        flushText()
+        if isSelectingOCR { cancelOCRSelection() }
+        selectAnnotation(nil); points = []
+        let snapshot = image
+        pickSnapshot = snapshot
+        pickBitmap = Imaging.bitmap(snapshot)
+        hoverLocal = nil; hoverHex = nil; hoverPatch = []
+        isPickingColor = true
+        window?.acceptsMouseMovedEvents = true
+        refreshParameters()
+        window?.makeFirstResponder(self)
+    }
+    func cancelColorPick() {
+        guard isPickingColor else { return }
+        isPickingColor = false
+        pickSnapshot = nil; pickBitmap = nil
+        hoverLocal = nil; hoverHex = nil; hoverPatch = []
+        refreshParameters()
+    }
+    func toggleColorPick() {
+        if isPickingColor { cancelColorPick() } else { beginColorPick() }
+    }
     func ocrImage(in rect: NSRect) -> NSImage {
         flushText()
         return Imaging.crop(image, rect: rect.intersection(NSRect(origin: .zero, size: image.size)))
     }
     func beginOCRSelection(in rect: NSRect? = nil, completion: @escaping (NSImage) -> Void) {
         flushText()
+        if isPickingColor { cancelColorPick() }
         if isSelectingOCR { cancelOCRSelection(); return }
         selectAnnotation(nil); points = []
         ocrLimit = (rect ?? NSRect(origin: .zero, size: document.base.size)).intersection(NSRect(origin: .zero, size: document.base.size))
@@ -104,6 +138,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     }
     required init?(coder: NSCoder) { fatalError() }
     func load(_ document: AnnotationDocument) {
+        if isPickingColor { cancelColorPick() }
         parameterScroll.reset()
         self.document = document; selectedID = nil; previous = []; future = []; invalidate()
     }
@@ -111,7 +146,17 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     override func resetCursorRects() {
         super.resetCursorRects()
         guard window?.isVisible == true else { return }
-        if isSelectingOCR { addCursorRect(imageRect, cursor: .crosshair) }
+        if isSelectingOCR || isPickingColor { addCursorRect(imageRect, cursor: .crosshair) }
+    }
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let colorTrackingArea { removeTrackingArea(colorTrackingArea) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(area); colorTrackingArea = area
+    }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        window?.acceptsMouseMovedEvents = true
     }
     private func invalidate() { renderedImage = nil; needsDisplay = true; onChange?(); onParametersChange?() }
     /// Same result as `document.rendered()`, but starts from the longest cached prefix that still matches the objects.
@@ -174,7 +219,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     }
     func adjustParameter(by steps: CGFloat) { setParameter(parameterValue + steps) }
     override func scrollWheel(with event: NSEvent) {
-        guard !isSelectingOCR, parameterIsEnabled, activeTextInput == nil else { return }
+        guard !isSelectingOCR, !isPickingColor, parameterIsEnabled, activeTextInput == nil else { return }
         let steps = parameterScroll.consume(event)
         if steps != 0 { adjustParameter(by: CGFloat(steps)) }
     }
@@ -185,10 +230,53 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         return NSRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
     }
     private var scale: CGFloat { max(0.001, imageRect.width / document.base.size.width) }
-    private func point(_ event: NSEvent) -> NSPoint {
-        let local = convert(event.locationInWindow, from: nil), rect = imageRect
+    private func imagePoint(at local: NSPoint) -> NSPoint {
+        let rect = imageRect
         return NSPoint(x: min(document.base.size.width, max(0, (local.x - rect.minX) / scale)),
                        y: min(document.base.size.height, max(0, (local.y - rect.minY) / scale)))
+    }
+    private func point(_ event: NSEvent) -> NSPoint {
+        imagePoint(at: convert(event.locationInWindow, from: nil))
+    }
+    private func sampleColor(at imagePoint: NSPoint) -> (hex: String, patch: [PixelSample])? {
+        guard let snapshot = pickSnapshot, let bitmap = pickBitmap,
+              let index = Imaging.pixelIndex(in: snapshot, bitmap: bitmap, at: imagePoint) else { return nil }
+        let radius = 6
+        var patch: [PixelSample] = []
+        patch.reserveCapacity((radius * 2 + 1) * (radius * 2 + 1))
+        for deltaRow in -radius...radius {
+            for deltaX in -radius...radius {
+                guard let sample = Imaging.sample(bitmap, x: index.x + deltaX, row: index.row + deltaRow) else { return nil }
+                patch.append(sample)
+            }
+        }
+        guard patch.count == 169 else { return nil }
+        return (patch[radius * 13 + radius].hex, patch)
+    }
+    private func clearColorHover() {
+        guard hoverLocal != nil || hoverHex != nil || !hoverPatch.isEmpty else { return }
+        hoverLocal = nil; hoverHex = nil; hoverPatch = []
+        needsDisplay = true
+    }
+    private func updateColorHover(at local: NSPoint) {
+        guard isPickingColor else { return }
+        guard imageRect.contains(local), let sampled = sampleColor(at: imagePoint(at: local)) else {
+            clearColorHover(); return
+        }
+        hoverLocal = local; hoverHex = sampled.hex; hoverPatch = sampled.patch
+        needsDisplay = true
+    }
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        updateColorHover(at: convert(event.locationInWindow, from: nil))
+    }
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        updateColorHover(at: convert(event.locationInWindow, from: nil))
+    }
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        if isPickingColor { clearColorHover() }
     }
     private func selectionGeometry(_ object: AnnotationObject) -> CaptureSelection {
         var geometry = CaptureSelection(bounds: NSRect(origin: .zero, size: document.base.size))
@@ -225,6 +313,69 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             }
         }
         NSGraphicsContext.restoreGraphicsState()
+        if isPickingColor { drawColorLoupe() }
+    }
+    private func drawColorLoupe() {
+        guard isPickingColor, let hover = hoverLocal, let hex = hoverHex, hoverPatch.count == 169 else { return }
+        let cell: CGFloat = 10
+        let radius = 6
+        let gridSize = cell * CGFloat(radius * 2 + 1)
+        let padding: CGFloat = 8
+        let gap: CGFloat = 6
+        let footerHeight: CGFloat = 22
+        let offset: CGFloat = 16
+        let panelSize = NSSize(width: gridSize + padding * 2, height: padding * 2 + gridSize + gap + footerHeight)
+        var origin = NSPoint(x: hover.x + offset, y: hover.y - offset - panelSize.height)
+        if origin.x + panelSize.width > bounds.maxX { origin.x = hover.x - offset - panelSize.width }
+        if origin.y < bounds.minY { origin.y = hover.y + offset }
+        let safe = bounds.width > panelSize.width + 8 && bounds.height > panelSize.height + 8 ? bounds.insetBy(dx: 4, dy: 4) : bounds
+        origin.x = min(max(safe.minX, origin.x), max(safe.minX, safe.maxX - panelSize.width))
+        origin.y = min(max(safe.minY, origin.y), max(safe.minY, safe.maxY - panelSize.height))
+        let panel = NSRect(origin: origin, size: panelSize)
+
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.45)
+        shadow.shadowBlurRadius = 10
+        shadow.shadowOffset = NSSize(width: 0, height: -2)
+        shadow.set()
+        let panelPath = NSBezierPath(roundedRect: panel, xRadius: 8, yRadius: 8)
+        NSColor(calibratedWhite: 0.07, alpha: 0.92).setFill()
+        panelPath.fill()
+        NSGraphicsContext.restoreGraphicsState()
+        NSColor.white.withAlphaComponent(0.35).setStroke()
+        let border = NSBezierPath(roundedRect: panel.insetBy(dx: 0.5, dy: 0.5), xRadius: 8, yRadius: 8)
+        border.lineWidth = 1
+        border.stroke()
+
+        let grid = NSRect(x: panel.minX + padding, y: panel.minY + padding + footerHeight + gap, width: gridSize, height: gridSize)
+        for row in 0..<(radius * 2 + 1) {
+            let y = grid.maxY - CGFloat(row + 1) * cell
+            for column in 0..<(radius * 2 + 1) {
+                let sample = hoverPatch[row * (radius * 2 + 1) + column]
+                NSColor(srgbRed: CGFloat(sample.red) / 255, green: CGFloat(sample.green) / 255,
+                        blue: CGFloat(sample.blue) / 255, alpha: 1).setFill()
+                NSRect(x: grid.minX + CGFloat(column) * cell, y: y, width: cell, height: cell).fill()
+            }
+        }
+        let centerCell = NSRect(x: grid.minX + CGFloat(radius) * cell, y: grid.maxY - CGFloat(radius + 1) * cell, width: cell, height: cell)
+        NSColor.black.withAlphaComponent(0.85).setStroke()
+        let outer = NSBezierPath(rect: centerCell.insetBy(dx: -0.5, dy: -0.5)); outer.lineWidth = 3; outer.stroke()
+        NSColor.white.setStroke()
+        let inner = NSBezierPath(rect: centerCell.insetBy(dx: 0.5, dy: 0.5)); inner.lineWidth = 1.5; inner.stroke()
+
+        let swatchSide: CGFloat = 18
+        let footerY = panel.minY + padding + (footerHeight - swatchSide) / 2
+        let swatch = NSRect(x: grid.minX, y: footerY, width: swatchSide, height: swatchSide)
+        if let color = Imaging.parseColor(hex) { color.setFill(); swatch.fill() }
+        NSColor.white.withAlphaComponent(0.55).setStroke()
+        let swatchBorder = NSBezierPath(rect: swatch.insetBy(dx: 0.5, dy: 0.5)); swatchBorder.lineWidth = 1; swatchBorder.stroke()
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedSystemFont(ofSize: 12, weight: .semibold),
+            .foregroundColor: NSColor.white
+        ]
+        let textSize = (hex as NSString).size(withAttributes: attributes)
+        (hex as NSString).draw(at: NSPoint(x: swatch.maxX + 7, y: swatch.midY - textSize.height / 2), withAttributes: attributes)
     }
     private func makeObject(_ points: [NSPoint], text: String = "") -> AnnotationObject {
         AnnotationObject(tool: tool, points: points, color: AnnotationColor(color), lineWidth: lineWidth,
@@ -238,6 +389,14 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         window?.makeFirstResponder(self)
         let local = convert(event.locationInWindow, from: nil)
         guard imageRect.contains(local), acceptsDrawingAt?(local) != false else { return }
+        if isPickingColor {
+            guard let hex = sampleColor(at: imagePoint(at: local))?.hex else { return }
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(hex, forType: .string)
+            onPickColor?(hex)
+            return
+        }
         flushText()
         let p = point(event)
         if isSelectingOCR {
@@ -276,6 +435,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         if let index = document.objects.firstIndex(where: { $0.id == object.id }) { beginDragRendering(objectAt: index) }
     }
     override func mouseDragged(with event: NSEvent) {
+        guard !isPickingColor else { return }
         let p = point(event)
         if isSelectingOCR, let first = points.first {
             let bounded = NSPoint(x: min(ocrLimit.maxX, max(ocrLimit.minX, p.x)), y: min(ocrLimit.maxY, max(ocrLimit.minY, p.y)))
@@ -302,6 +462,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         needsDisplay = true
     }
     override func mouseUp(with event: NSEvent) {
+        guard !isPickingColor else { return }
         if isSelectingOCR {
             if points.count > 1 { _ = completeOCRSelection(dragRect) }
             return
@@ -367,6 +528,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         return false
     }
     @discardableResult func cancelInteraction() -> Bool {
+        if isPickingColor { cancelColorPick(); return true }
         if isSelectingOCR { cancelOCRSelection(); return true }
         if let field = activeTextInput {
             field.delegate = nil; activeTextInput = nil; textEditingID = nil; field.removeFromSuperview()
@@ -377,6 +539,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     }
     func handleSelectionKey(_ event: NSEvent) -> Bool {
         guard event.type == .keyDown, activeTextInput == nil else { return false }
+        if isPickingColor, event.keyCode == KeyCode.escape { cancelColorPick(); return true }
         if isSelectingOCR, event.keyCode == KeyCode.escape { cancelOCRSelection(); return true }
         guard selectedAnnotation != nil else { return false }
         if event.keyCode == KeyCode.escape { return cancelInteraction() }
@@ -393,6 +556,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         return true
     }
     func commit(_ output: NSImage) {
+        if isPickingColor { cancelColorPick() }
         checkpoint(); document = AnnotationDocument(base: output); selectedID = nil; invalidate()
     }
     func undoEdit() {

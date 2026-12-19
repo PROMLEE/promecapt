@@ -42,6 +42,9 @@ final class EditorController: NSWindowController, NSWindowDelegate {
     private let parameterLabel = NSTextField(labelWithString: L("두께 4"))
     private let colorWell = AnnotationColorWell()
     private var ocrButton: NSButton!
+    private var eyedropperButton: AnnotationButton!
+    private var pickedMessage: String?
+    private var pickTimer: DispatchWorkItem?
 
     init(image: NSImage) {
         canvas = CanvasView(image: image)
@@ -86,7 +89,7 @@ final class EditorController: NSWindowController, NSWindowDelegate {
             button.toolTip = tool.tip
             button.widthAnchor.constraint(equalToConstant: 28).isActive = true
             button.heightAnchor.constraint(equalToConstant: 28).isActive = true
-            if index < 10 { configurableButtons[ToolbarItem.allCases[index + 1]] = button }
+            if index < ToolbarItem.drawingToolItems.count { configurableButtons[ToolbarItem.drawingToolItems[index]] = button }
             toolButtons.append(button)
             tools.addArrangedSubview(button)
         }
@@ -113,7 +116,12 @@ final class EditorController: NSWindowController, NSWindowDelegate {
         let save = button(L("저장…"), #selector(saveOutput), "⌘S")
         let pin = button(L("화면 고정"), #selector(pinOutput), "⌘↩")
         ocrButton = button(L("텍스트 추출 (OCR)"), #selector(ocr))
-        configurableButtons.merge([.undo: undo, .redo: redo, .copy: copy, .save: save, .pin: pin, .ocr: ocrButton!]) { _, new in new }
+        eyedropperButton = button(L("색상 추출"), #selector(toggleEyedropper))
+        eyedropperButton.setButtonType(.pushOnPushOff)
+        eyedropperButton.indicatesSelection = true
+        if let cell = eyedropperButton.cell as? NSButtonCell { cell.highlightsBy = .contentsCellMask; cell.showsStateBy = .contentsCellMask }
+        eyedropperButton.toolTip = L("색상 추출: 이미지 위를 움직여 색을 확인하고 클릭하여 #RRGGBB 복사 · Esc 취소")
+        configurableButtons.merge([.eyedropper: eyedropperButton, .undo: undo, .redo: redo, .copy: copy, .save: save, .pin: pin, .ocr: ocrButton!]) { _, new in new }
         let rotate = button(L("회전"), #selector(rotateImage))
         let flipButton = button(L("좌우 반전"), #selector(flip))
         fixedEditorTools = [toolButtons.last!, rotate, flipButton, button(L("모든 도구"), #selector(showTools))]
@@ -144,6 +152,7 @@ final class EditorController: NSWindowController, NSWindowDelegate {
         canvas.setContentHuggingPriority(.defaultLow, for: .vertical)
         canvas.onChange = { [weak self] in self?.updateInfo() }
         canvas.onParametersChange = { [weak self] in self?.updateInfo() }
+        canvas.onPickColor = { [weak self] hex in self?.showPickedColor(hex) }
         canvas.onShortcut = { [weak self] event in self?.shortcut(event) ?? false }
         updateInfo()
     }
@@ -158,6 +167,7 @@ final class EditorController: NSWindowController, NSWindowDelegate {
         menu.addItem(.separator())
         for (title, action) in [(L("실행 취소"), #selector(undoEdit)), (L("다시 실행"), #selector(redoEdit)),
                                 (L("회전"), #selector(rotateImage)), (L("좌우 반전"), #selector(flip)),
+                                (L("색상 추출"), #selector(toggleEyedropper)),
                                 (L("텍스트 추출 (OCR)"), #selector(ocr)), (L("복사"), #selector(copyOutput)),
                                 (L("저장…"), #selector(saveOutput)), (L("화면 고정"), #selector(pinOutput))] {
             let entry = NSMenuItem(title: title, action: action, keyEquivalent: ""); entry.target = self; menu.addItem(entry)
@@ -177,7 +187,10 @@ final class EditorController: NSWindowController, NSWindowDelegate {
         for item in ToolbarItem.order { if let button = configurableButtons[item] { mainToolbar.addArrangedSubview(button) } }
         for button in fixedEditorTools { mainToolbar.addArrangedSubview(button) }
     }
-    deinit { if let toolbarObserver { NotificationCenter.default.removeObserver(toolbarObserver) } }
+    deinit {
+        pickTimer?.cancel()
+        if let toolbarObserver { NotificationCenter.default.removeObserver(toolbarObserver) }
+    }
     required init?(coder: NSCoder) { fatalError() }
 
     func show() {
@@ -196,11 +209,15 @@ final class EditorController: NSWindowController, NSWindowDelegate {
         return stack
     }
 
-    private func button(_ title: String, _ selector: Selector, _ tip: String? = nil) -> NSButton {
+    private func button(_ title: String, _ selector: Selector, _ tip: String? = nil) -> AnnotationButton {
         let symbols: [Selector: String] = [#selector(undoEdit): "arrow.uturn.backward", #selector(redoEdit): "arrow.uturn.forward", #selector(rotateImage): "rotate.left",
                 #selector(flip): "arrow.left.and.right.righttriangle.left.righttriangle.right", #selector(copyOutput): "doc.on.doc", #selector(saveOutput): "square.and.arrow.down",
-                #selector(pinOutput): "pin", #selector(ocr): "text.viewfinder"]
-        let button = AnnotationButton(image: NSImage(systemSymbolName: symbols[selector] ?? "ellipsis", accessibilityDescription: title) ?? NSImage(), target: self, action: selector)
+                #selector(pinOutput): "pin", #selector(ocr): "text.viewfinder", #selector(toggleEyedropper): "eyedropper"]
+        let symbolName = symbols[selector] ?? "ellipsis"
+        let icon = NSImage(systemSymbolName: symbolName, accessibilityDescription: title)
+            ?? (selector == #selector(toggleEyedropper) ? NSImage(systemSymbolName: "paintbrush", accessibilityDescription: title) : nil)
+            ?? NSImage()
+        let button = AnnotationButton(image: icon, target: self, action: selector)
         button.image = button.image?.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.labelColor]))
         button.bezelStyle = .regularSquare
         button.isBordered = false
@@ -213,36 +230,67 @@ final class EditorController: NSWindowController, NSWindowDelegate {
         return button
     }
 
+    private func showPickedColor(_ hex: String) {
+        pickedMessage = hex
+        pickTimer?.cancel()
+        let task = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.pickTimer = nil
+            self.pickedMessage = nil
+            self.updateInfo()
+        }
+        pickTimer = task
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: task)
+        updateInfo()
+    }
     private func updateInfo() {
+        let picking = canvas.isPickingColor
+        if !picking && pickedMessage != nil {
+            pickTimer?.cancel(); pickTimer = nil; pickedMessage = nil
+        }
+        let modal = canvas.isSelectingOCR || picking
         colorWell.color = canvas.color
-        colorWell.isHidden = canvas.isSelectingOCR || !canvas.colorIsEnabled
+        colorWell.isHidden = modal || !canvas.colorIsEnabled
         if colorWell.isHidden && colorWell.isActive {
             colorWell.deactivate()
             NSColorPanel.shared.orderOut(nil)
         }
-        let showParameter = !canvas.isSelectingOCR && canvas.parameterIsEnabled
+        let showParameter = !modal && canvas.parameterIsEnabled
         parameter.isHidden = !showParameter
         parameterLabel.isHidden = !showParameter
         for button in toolButtons { button.state = DrawingTool.allCases[button.tag] == canvas.tool ? .on : .off }
+        eyedropperButton?.state = picking ? .on : .off
         let conceal = canvas.effectiveTool == .conceal
-        concealStyles.isHidden = canvas.isSelectingOCR || !conceal
+        concealStyles.isHidden = modal || !conceal
         concealStyles.selectItem(at: ConcealStyle.allCases.firstIndex(of: canvas.concealStyle)!)
         parameter.minValue = conceal ? 2 : 1
         parameter.maxValue = conceal ? 80 : 32
         parameter.doubleValue = Double(canvas.parameterValue)
-        parameter.isEnabled = canvas.parameterIsEnabled
+        parameter.isEnabled = !modal && canvas.parameterIsEnabled
         parameter.updateAccessibility(conceal ? L("가리기 세기") : L("주석 두께"))
         parameterLabel.stringValue = conceal ? L("세기") : L("두께")
         toolOptionsRow?.isHidden = [concealStyles, colorWell, parameter].allSatisfy(\.isHidden)
         info.lineBreakMode = .byTruncatingTail
         info.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        info.stringValue = L("{0} × {1} px  ·  {2}  ·  클릭 선택 · Delete 삭제 · 휠 조절", Int(canvas.image.size.width), Int(canvas.image.size.height),
-                L(conceal ? canvas.concealStyle.rawValue : canvas.effectiveTool.rawValue))
+        if let pickedMessage {
+            info.stringValue = L("복사됨 {0}", pickedMessage)
+        } else if picking {
+            info.stringValue = L("색상 추출: 이미지 위를 움직여 색을 확인하고 클릭하여 #RRGGBB 복사 · Esc 취소")
+        } else {
+            info.stringValue = L("{0} × {1} px  ·  {2}  ·  클릭 선택 · Delete 삭제 · 휠 조절", Int(canvas.image.size.width), Int(canvas.image.size.height),
+                    L(conceal ? canvas.concealStyle.rawValue : canvas.effectiveTool.rawValue))
+        }
     }
 
     @objc private func selectTool(_ sender: NSButton) {
         window?.makeFirstResponder(nil)
         canvas.tool = DrawingTool.allCases[sender.tag]
+        updateInfo()
+        window?.makeFirstResponder(canvas)
+    }
+    @objc private func toggleEyedropper() {
+        window?.makeFirstResponder(nil)
+        canvas.toggleColorPick()
         updateInfo()
         window?.makeFirstResponder(canvas)
     }

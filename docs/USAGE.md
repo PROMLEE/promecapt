@@ -73,7 +73,7 @@ In the OCR result window, Command-C copies selected text, or all text when nothi
 
 ## Color picker — 1.1.17
 
-**Pick color** is available in the capture toolbar, pinned-image editing and the standalone image editor. Hover over the image to see a 13×13 backing-pixel loupe (Retina-aware) with a swatch and the uppercase `#RRGGBB` color under the pointer. Click to copy the hex value to the clipboard and show `Copied #RRGGBB` for 1.5 seconds while staying in pick mode.
+**Pick color** is available in the capture toolbar, pinned-image editing and the standalone image editor. Hover over the image to see a 13×13 backing-pixel loupe (Retina-aware) with a swatch and the uppercase `#RRGGBB` color under the pointer. Click to copy the hex value to the clipboard and show `Copied #RRGGBB` for 1.5 seconds while staying in pick mode. The pick guidance returns after the copied message; in the capture overlay, the capture dimensions control returns when pick mode ends.
 
 Esc, selecting a drawing tool, starting OCR selection or ending the capture leaves pick mode. The sample includes annotations already drawn when pick mode starts, because the rendered image is snapshotted at activation. The tool is visible by default and can be reordered or hidden in Settings → Tools.
 

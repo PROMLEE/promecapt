@@ -170,7 +170,14 @@ final class PinController: NSWindowController, NSWindowDelegate {
         bar.onOCRRegion = { [weak self, weak canvas] in
             canvas?.beginOCRSelection { [weak self] image in OCRResultController.present(image, parent: self?.window) }
         }
-        bar.onPickColor = { [weak canvas] in canvas?.toggleColorPick() }
+        bar.onPickColor = { [weak self, weak canvas] in
+            guard let canvas else { return }
+            canvas.toggleColorPick()
+            if canvas.isPickingColor {
+                self?.window?.makeKeyAndOrderFront(nil)
+                self?.window?.makeFirstResponder(canvas)
+            }
+        }
         canvas.onPickColor = { [weak bar] hex in bar?.showPickedColor(hex) }
         bar.onSizeChange = { [weak self] in self?.positionTools() }
         bar.onDrag = { [weak self, weak tools] delta in

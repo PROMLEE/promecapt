@@ -18,6 +18,7 @@
 | --- | --- |
 | **截图** | 区域、窗口和可访问的应用内元素 |
 | **标注** | 画笔、形状、箭头、文字、编号，可重新选择修改 |
+| **拾取颜色** | 用像素放大镜查看颜色，点击复制 `#RRGGBB` |
 | **遮盖** | 马赛克、模糊、不透明黑块 |
 | **置顶** | 图片和动态 GIF，缩放、透明度、分组 |
 | **OCR** | 选定文字区域，本地识别韩语和英语 |
@@ -62,7 +63,7 @@
 
 ```sh
 xcode-select --install # complete the installer before continuing
-git clone --branch v1.1.16 --depth 1 https://github.com/PROMLEE/promecapt.git
+git clone --branch v1.1.17 --depth 1 https://github.com/PROMLEE/promecapt.git
 cd promecapt
 bash scripts/package.sh
 mkdir -p "$HOME/Applications"

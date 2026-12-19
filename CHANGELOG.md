@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.17
+
+- Add a **Pick color** tool to the capture toolbar, pinned-image editing and the image editor. Hover over the image to see a magnified 13×13-pixel loupe with the color under the pointer; click to copy the uppercase `#RRGGBB` value. Esc or choosing another tool leaves color picking.
+- Show **Pick color** by default and include it in Settings → Tools for reordering and hiding.
+
 ## 1.1.16
 
 - Show the normal arrow instead of the capture crosshair while the OCR result window is open over a capture.

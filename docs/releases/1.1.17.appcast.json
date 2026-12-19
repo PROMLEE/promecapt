@@ -1,0 +1,38 @@
+{
+  "en": {
+    "heading": "What’s new in 1.1.17",
+    "changes": [
+      "Pick color is available in the capture toolbar, pinned-image editing and the image editor. Hover to see a 13×13-pixel magnified loupe; click to copy the uppercase #RRGGBB value.",
+      "Pick color is shown by default and can be reordered or hidden in Settings → Tools. Esc or choosing another tool leaves picking."
+    ],
+    "link": "View full release notes",
+    "notice": "Uses the existing production signing certificate. Apple notarization is not provided."
+  },
+  "ko": {
+    "heading": "1.1.17 업데이트 내용",
+    "changes": [
+      "캡처 도구 막대, 고정 이미지 편집, 이미지 편집기에 색상 추출 도구가 추가되었습니다. 이미지 위에서 움직이면 13×13픽셀 돋보기와 색이 보이고, 클릭하면 대문자 #RRGGBB 값이 복사됩니다.",
+      "색상 추출은 기본으로 표시되며 설정 → 도구에서 순서를 바꾸거나 숨길 수 있습니다. Esc를 누르거나 다른 도구를 선택하면 추출을 끝냅니다."
+    ],
+    "link": "전체 릴리스 노트 보기",
+    "notice": "기존 고정 서명 인증서를 사용합니다. Apple 공증은 제공하지 않습니다."
+  },
+  "ja": {
+    "heading": "1.1.17 の更新内容",
+    "changes": [
+      "キャプチャツールバー、固定画像の編集、画像エディタに色を抽出ツールが追加されました。画像上を移動すると 13×13 ピクセルの拡大ルーペと色が表示され、クリックすると大文字の #RRGGBB 値がコピーされます。",
+      "色を抽出は既定で表示され、設定 → ツールで順序変更や非表示ができます。Esc を押すか別のツールを選ぶと抽出を終了します。"
+    ],
+    "link": "リリースノートを見る",
+    "notice": "既存の署名証明書を使用します。Appleの公証は提供していません。"
+  },
+  "zh-Hans": {
+    "heading": "1.1.17 更新内容",
+    "changes": [
+      "截图工具栏、固定图片编辑和图片编辑器中新增了拾取颜色工具。在图像上移动时会显示 13×13 像素放大镜和当前颜色，点击即可复制大写的 #RRGGBB 值。",
+      "拾取颜色默认显示，可在设置 → 工具中调整顺序或隐藏。按 Esc 或选择其他工具即可退出拾色。"
+    ],
+    "link": "查看完整更新说明",
+    "notice": "使用现有的固定签名证书，未提供 Apple 公证。"
+  }
+}

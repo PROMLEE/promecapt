@@ -158,6 +158,51 @@ import ImageIO
         pickCanvas.beginColorPick()
         check(pickCanvas.isPickingColor && !pickCanvas.isSelectingOCR, "starting color picking cancels OCR selection")
         check(pickCanvas.cancelInteraction() && !pickCanvas.isPickingColor, "cancelInteraction stops color picking")
+
+        let captureBar = AnnotationBar(frame: NSRect(origin: .zero, size: AnnotationBar.preferredSize))
+        captureBar.onCaptureSize = { _ in }
+        check(captureBar.info.isHidden && !captureBar.captureSize.isHidden,
+              "capture toolbar hides info and shows capture dimensions before color picking")
+        let capturePickCanvas = CanvasView(image: solid)
+        capturePickCanvas.beginColorPick()
+        captureBar.sync(with: capturePickCanvas)
+        check(!captureBar.info.isHidden && captureBar.captureSize.isHidden
+                && captureBar.info.stringValue == L("색상 추출: 이미지 위를 움직여 색을 확인하고 클릭하여 #RRGGBB 복사 · Esc 취소"),
+              "capture toolbar shows pick guidance while color picking and hides capture dimensions")
+        var captureSizeChanges = 0
+        captureBar.onSizeChange = { captureSizeChanges += 1 }
+        captureBar.showPickedColor("#1CA7FF")
+        check(!captureBar.info.isHidden && captureBar.captureSize.isHidden
+                && captureBar.info.stringValue == L("복사됨 {0}", "#1CA7FF")
+                && captureBar.info.stringValue.contains("#1CA7FF") && captureSizeChanges == 1,
+              "capture toolbar shows copied color feedback and requests relayout")
+        capturePickCanvas.cancelColorPick()
+        captureBar.sync(with: capturePickCanvas)
+        check(captureBar.info.isHidden && !captureBar.captureSize.isHidden,
+              "capture toolbar restores dimensions and hides info after color picking ends")
+
+        let pinBar = AnnotationBar(frame: NSRect(origin: .zero, size: AnnotationBar.preferredSize))
+        let pinPickCanvas = CanvasView(image: solid)
+        check(!pinBar.info.isHidden && pinBar.captureSize.isHidden,
+              "pin/editor toolbar keeps info visible without capture dimensions")
+        pinPickCanvas.beginColorPick()
+        pinBar.sync(with: pinPickCanvas)
+        check(!pinBar.info.isHidden && pinBar.captureSize.isHidden,
+              "pin/editor toolbar keeps info visible while color picking")
+        pinBar.showPickedColor("#1CA7FF")
+        check(!pinBar.info.isHidden && pinBar.info.stringValue == L("복사됨 {0}", "#1CA7FF"),
+              "pin/editor toolbar shows copied color feedback")
+        pinPickCanvas.cancelColorPick()
+        pinBar.sync(with: pinPickCanvas)
+        check(!pinBar.info.isHidden && pinBar.info.stringValue == L("드래그하여 영역 선택"),
+              "pin/editor toolbar clears picked message and keeps info visible after picking ends")
+
+        let firstMouseCanvas = CanvasView(image: solid)
+        let acceptsFirstMouseBeforePick = firstMouseCanvas.acceptsFirstMouse(for: nil)
+        firstMouseCanvas.beginColorPick()
+        check(!acceptsFirstMouseBeforePick && firstMouseCanvas.acceptsFirstMouse(for: nil),
+              "canvas accepts first mouse only while color picking")
+        firstMouseCanvas.cancelColorPick()
     }
     static func imagingAndRenderChecks() {
         // Image filtering must match the PNG reference pixel for pixel, including boundary inputs.

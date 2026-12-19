@@ -130,6 +130,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     private var resizeHandle: CaptureSelection.Handle?
     private var dragSnapshot: (AnnotationDocument, UUID?)?
     override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { isPickingColor || super.acceptsFirstMouse(for: event) }
 
     init(image: NSImage) {
         document = AnnotationDocument(base: image)

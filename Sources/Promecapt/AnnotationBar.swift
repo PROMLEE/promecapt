@@ -10,7 +10,7 @@ final class AnnotationBar: NSView {
     private var preferenceObserver: NSObjectProtocol?
     let captureSize = CaptureSizeControl(frame: .zero)
     var onCaptureSize: ((NSSize) -> Void)? { didSet {
-        info.isHidden = onCaptureSize != nil
+        updateInfoVisibility()
         updateRegionSizeVisibility()
         onSizeChange?()
     } }
@@ -67,8 +67,11 @@ final class AnnotationBar: NSView {
         }
         return NSSize(width: ceil(max(width(top), width(options)) + 8), height: options.isHidden ? 36 : 66)
     }
+    private func updateInfoVisibility() {
+        info.isHidden = onCaptureSize != nil && !picking && pickedMessage == nil
+    }
     private func updateRegionSizeVisibility(selectingOCR: Bool = false) {
-        captureSize.isHidden = onCaptureSize == nil || selectedTool != nil || selectingOCR
+        captureSize.isHidden = onCaptureSize == nil || selectedTool != nil || selectingOCR || picking || pickedMessage != nil
         options.isHidden = options.arrangedSubviews.allSatisfy(\.isHidden)
     }
 
@@ -403,7 +406,10 @@ final class AnnotationBar: NSView {
         pickTimer?.cancel()
         info.stringValue = L("복사됨 {0}", hex)
         info.toolTip = info.stringValue
+        updateInfoVisibility()
+        updateRegionSizeVisibility()
         captureHelpLabels()
+        onSizeChange?()
         let task = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.pickTimer = nil
@@ -413,9 +419,14 @@ final class AnnotationBar: NSView {
             } else if let previous = self.infoBeforePicking {
                 self.infoBeforePicking = nil
                 self.info.stringValue = previous
+            } else {
+                self.cancelPickMessage()
             }
             self.info.toolTip = self.info.stringValue
+            self.updateInfoVisibility()
+            self.updateRegionSizeVisibility()
             self.captureHelpLabels()
+            self.onSizeChange?()
         }
         pickTimer = task
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: task)
@@ -462,6 +473,7 @@ final class AnnotationBar: NSView {
         parameter.doubleValue = Double(canvas.parameterValue)
         parameter.isEnabled = !modal && selectedTool != nil && canvas.parameterIsEnabled
         parameter.updateAccessibility(conceal ? L("가리기 세기") : L("주석 두께"))
+        updateInfoVisibility()
         updateRegionSizeVisibility(selectingOCR: modal)
         info.toolTip = info.stringValue
         captureHelpLabels()

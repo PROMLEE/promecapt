@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.18
+
+- Show the copied-color confirmation (`Copied #RRGGBB`) in the capture toolbar for 1.5 seconds while using Pick color, then restore the capture dimensions control.
+- In pinned-image editing, the first canvas click after activating Pick color now copies the sampled color instead of only focusing the pin window.
+
 ## 1.1.17
 
 - Add a **Pick color** tool to the capture toolbar, pinned-image editing and the image editor. Hover over the image to see a magnified 13×13-pixel loupe with the color under the pointer; click to copy the uppercase `#RRGGBB` value. Esc or choosing another tool leaves color picking.

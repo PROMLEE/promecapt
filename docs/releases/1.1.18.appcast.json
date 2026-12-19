@@ -1,0 +1,38 @@
+{
+  "en": {
+    "heading": "What’s new in 1.1.18",
+    "changes": [
+      "In the capture overlay, clicking a color with Pick color now shows Copied #RRGGBB in the toolbar for 1.5 seconds before the capture dimensions return.",
+      "In pinned-image editing, the first canvas click after choosing Pick color now copies the sampled color instead of only focusing the pin window."
+    ],
+    "link": "View full release notes",
+    "notice": "Uses the existing production signing certificate. Apple notarization is not provided."
+  },
+  "ko": {
+    "heading": "1.1.18 업데이트 내용",
+    "changes": [
+      "캡처 화면에서 색상 추출로 색을 클릭하면 도구 막대에 복사됨 #RRGGBB가 1.5초 동안 표시된 뒤 크기 조절 칸이 다시 나타납니다.",
+      "고정 이미지 편집에서 색상 추출을 켠 뒤 첫 캔버스 클릭부터 샘플한 색이 복사됩니다. 이제 핀 창에 포커스만 맞추고 끝나지 않습니다."
+    ],
+    "link": "전체 릴리스 노트 보기",
+    "notice": "기존 고정 서명 인증서를 사용합니다. Apple 공증은 제공하지 않습니다."
+  },
+  "ja": {
+    "heading": "1.1.18 の更新内容",
+    "changes": [
+      "キャプチャ画面で色を抽出して色をクリックすると、ツールバーにコピーしました #RRGGBB が 1.5 秒間表示され、その後サイズ調節欄に戻ります。",
+      "固定画像の編集で色の抽出を選んだ後、キャンバスの最初のクリックからサンプルした色がコピーされます。ピンウインドウにフォーカスするだけで終わらなくなりました。"
+    ],
+    "link": "リリースノートを見る",
+    "notice": "既存の署名証明書を使用します。Appleの公証は提供していません。"
+  },
+  "zh-Hans": {
+    "heading": "1.1.18 更新内容",
+    "changes": [
+      "在截图画面中使用拾取颜色点击颜色后，工具栏会显示已复制 #RRGGBB 1.5 秒，然后恢复尺寸调节栏。",
+      "在固定图片编辑中选择拾取颜色后，画布的第一次点击就会复制采样到的颜色，而不再只是让固定窗口获得焦点。"
+    ],
+    "link": "查看完整更新说明",
+    "notice": "使用现有的固定签名证书，未提供 Apple 公证。"
+  }
+}
